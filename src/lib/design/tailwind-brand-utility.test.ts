@@ -236,6 +236,9 @@ describe("compiled Tailwind brand utilities", () => {
       expect(minified).toMatch(/\.theme-pill\{[^}]*color:var\(--pill-color\)/);
       expect(minified).toMatch(/\.theme-pill-alt\{[^}]*background:var\(--pill-alt-bg\)/);
       expect(minified).toMatch(/\.theme-field\{[^}]*background:var\(--field-bg\)/);
+      expect(minified).toMatch(
+        /\.theme-field:focus-visible\{outline:2pxsolidvar\(--headline\);outline-offset:2px;?\}/,
+      );
       expect(minified).not.toContain(".pub-" + "field{");
       expect(minified).toMatch(/\.theme-bank\{[^}]*background:var\(--bank-bg\)/);
       expect(minified).toMatch(/\.theme-btn-primary\{[^}]*color:var\(--on-point\)/);
@@ -413,6 +416,7 @@ describe("compiled Tailwind brand utilities", () => {
         ] as const) {
           const rows = await readInputSnapshots(page, css, inputProbeMarkup());
           expectInputSnapshots(rows, label);
+          await expectThemeFieldFocusRing(page, css, label);
         }
       } finally {
         await browser.close();
@@ -431,8 +435,8 @@ const previousInputClasses = {
     "h-11 w-full rounded-md border border-line px-3 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400",
   onboardingTextarea:
     "w-full resize-none rounded-md border border-line px-3 py-2 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400",
-  theme: "theme-field h-10 w-full px-3 text-sm font-bold outline-none",
-  themeTextarea: "theme-field w-full resize-none px-3 py-2 text-sm font-bold outline-none",
+  theme: "theme-field h-10 w-full px-3 text-sm font-bold",
+  themeTextarea: "theme-field w-full resize-none px-3 py-2 text-sm font-bold",
 } as const;
 
 const inputStyleKeys = [
@@ -651,6 +655,63 @@ function styleOf(row: InputSnapshot) {
   };
 }
 
+async function expectThemeFieldFocusRing(
+  page: {
+    goto: (url: string) => Promise<unknown>;
+    evaluate: <T>(fn: () => T) => Promise<T>;
+  },
+  css: string,
+  label: string,
+) {
+  const markup = (["pixel_y2k", "mono_bw", "soft_pastel"] as const)
+    .map(
+      (themeId) => `<section class="theme-page" data-theme="${themeId}">
+        <input class="theme-field" data-place="page" data-theme="${themeId}">
+        <div class="theme-card"><input class="theme-field" data-place="card" data-theme="${themeId}"></div>
+      </section>`,
+    )
+    .join("");
+  const html = `<!doctype html><html><head><style>${css}</style></head><body>${markup}</body></html>`;
+  const dir = mkdtempSync(join(tmpdir(), "theme-field-focus-"));
+  const file = join(dir, "index.html");
+  writeFileSync(file, html);
+  await page.goto(`file://${file}`);
+
+  const rows = await page.evaluate(() => {
+    return [...document.querySelectorAll<HTMLInputElement>("input.theme-field")].map(
+      (element) => {
+        element.focus({ focusVisible: true } as FocusOptions);
+        const style = getComputedStyle(element);
+        const row = {
+          theme: element.dataset.theme ?? "",
+          place: element.dataset.place ?? "",
+          outlineStyle: style.outlineStyle,
+          outlineWidth: style.outlineWidth,
+          outlineOffset: style.outlineOffset,
+          outlineColor: style.outlineColor,
+        };
+        element.blur();
+        return row;
+      },
+    );
+  });
+
+  for (const themeId of ["pixel_y2k", "mono_bw", "soft_pastel"] as const) {
+    for (const place of ["page", "card"] as const) {
+      const row = rows.find((item) => item.theme === themeId && item.place === place);
+      expect(row, `${label} ${themeId} ${place}`).toBeTruthy();
+      expect(row!.outlineStyle, `${label} ${themeId} ${place} style`).toBe("solid");
+      expect(row!.outlineWidth, `${label} ${themeId} ${place} width`).toBe("2px");
+      expect(row!.outlineOffset, `${label} ${themeId} ${place} offset`).toBe("2px");
+      expectRgb(
+        row!.outlineColor,
+        place === "card" ? themeColors[themeId].ink : themeColors[themeId].headline,
+        `${label} ${themeId} ${place} outline`,
+      );
+    }
+  }
+}
+
 function expectInputSnapshots(
   result: {
     rows: InputSnapshot[];
@@ -753,7 +814,14 @@ function expectInputSnapshots(
 
     const focusedField = byKey.get(`theme-text-${themeId}|focus|next`)!;
     expect(focusedField.boxShadow).toBe("none");
-    expect(focusedField.outlineStyle).toBe("none");
+    expect(focusedField.outlineStyle).toBe("solid");
+    expect(focusedField.outlineWidth).toBe("2px");
+    expect(focusedField.outlineOffset).toBe("2px");
+    expectRgb(
+      focusedField.outlineColor,
+      themeColors[themeId].headline,
+      `${label} ${themeId} focus outline`,
+    );
     expectRgb(focusedField.borderTopColor, border![2], `${label} ${themeId} focus border`);
 
     const themeTextarea = byKey.get(`theme-textarea-${themeId}|rest|next`)!;

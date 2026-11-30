@@ -248,7 +248,7 @@
     - expect: dialog 안에 h2 `마음이 전해졌어요` 와 `아래 계좌로 보내주시면 전달이 완료돼요.` 가 보인다.
     - expect: dialog 안에 `예금주`, `김친구`, `E2E은행 123-456-789012` 가 보인다.
     - expect: dialog 안에 버튼 `계좌번호 복사`, 문구 `잘못 보냈다면 생일자에게 알려주세요.`, 링크 `나도 만들기`(href `/login?utm_source=post_participation&utm_medium=cta`, 클릭하지 않음), 버튼 `닫기` 가 보인다.
-  5. 카드와 요약의 금액·진행률을 확인합니다. (페이지 캐시는 성공 제출에서 즉시 무효화됨)
+  5. 카드와 요약의 금액·진행률을 확인합니다. (페이지 캐시는 성공 제출에서 즉시 무효화됨) Radix Dialog가 열린 동안 뒤 페이지는 접근성 트리에서 빠지므로, 이 단계의 카드 금액은 `article` DOM 로케이터로 확인합니다.
     - expect: 카드 `무선 이어폰` 의 모인 금액이 `₩40,000` 으로 바뀌고(30,000 -> 40,000), `₩100,000 중`, `40% 달성` 이며 진행 막대 width 가 `40%` 이다.
     - expect: 상태 라벨은 `마음 모으는 중` 그대로이고 `이 선물에 마음 보태기` summary 도 계속 보인다 (아직 미달성).
     - expect: 요약 `모인 마음` 이 `₩40,000` 이다.
@@ -259,6 +259,22 @@
     - expect: `funding_logs` 가 정확히 1행이고 `amount` 가 `10000` 이다.
     - expect: `messages` 가 정확히 1행이고 `wishItemId` 가 `items[0].id` 이며 `senderName` 이 `후원친구`, `body` 가 `이어폰 사는 데 보태세요` 이다.
     - expect: `wish_items.funded_amount` 가 `40000` 이다.
+
+#### 6.2. Account Reveal Dialog Focus
+
+**File:** `tests/wishlist/account-reveal-dialog.spec.ts`
+
+**Steps:**
+  1. [사전 조건] `seedWishlist({ title: "E2E 계좌 모달 위시리스트", items: [ { title: "무선 이어폰", targetAmount: 100_000, fundedAmount: 30_000 } ], bankAccount: { bankName: "E2E은행", accountHolder: "김친구", accountNumber: "123-456-789012", visibility: "always_visible" } })` 를 호출하고 `/wishlist/${slug}` 로 이동합니다.
+  2. 카드 `무선 이어폰` 의 `이 선물에 마음 보태기` 를 열고 `보낼 마음` `10000`, `이름` `후원친구`, `메시지` `이어폰 사는 데 보태세요` 를 입력한 뒤 `마음 보내기` 를 누릅니다.
+    - expect: `dialog` 이름이 `마음이 전해졌어요` 이고 설명은 `아래 계좌로 보내주시면 전달이 완료돼요.` 이다.
+    - expect: 처음 포커스는 dialog 안 버튼 `계좌번호 복사` 이다.
+  3. `Tab` 을 세 번, 이어서 `Shift+Tab` 을 누릅니다.
+    - expect: 포커스 순서는 `나도 만들기` 링크, `닫기`, 다시 `계좌번호 복사`, `Shift+Tab` 뒤 `닫기` 이다. dialog 밖으로 나가지 않습니다.
+  4. 화면 왼쪽 위(8, 8)와 오버레이를 클릭합니다.
+    - expect: dialog 가 그대로 보인다.
+  5. `Escape` 를 누릅니다.
+    - expect: dialog 가 0개이고 포커스는 `#participation-submit-<itemId>` (`마음 보내기`) 이다.
 
 ### 7. Funding Without Account
 

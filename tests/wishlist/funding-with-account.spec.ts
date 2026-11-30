@@ -147,20 +147,20 @@ test.describe("Funding With Account", () => {
     await expect(closeButton).toBeVisible();
 
     // 5. 카드와 요약의 금액·진행률을 확인합니다. (페이지 캐시는 성공 제출에서 즉시 무효화됨)
+    // Radix Dialog가 열린 동안 뒤 페이지는 접근성 트리에서 빠지므로, 금액은 article DOM에서 확인합니다.
+    const openCard = page.locator("article").filter({ hasText: "무선 이어폰" });
     // expect: 카드 `무선 이어폰` 의 모인 금액이 `₩40,000` 으로 바뀌고(30,000 -> 40,000), `₩100,000 중`, `40% 달성` 이며 진행 막대 width 가 `40%` 이다.
-    await expect(card.getByText("₩40,000", { exact: true })).toBeVisible();
-    await expect(card.getByText("₩100,000 중", { exact: true })).toBeVisible();
-    await expect(card.getByText("40% 달성", { exact: true })).toBeVisible();
-    await expect(card.locator('.theme-progress [data-slot="progress-indicator"]')).toHaveAttribute(
+    await expect(openCard.locator(':text-is("₩40,000")')).toHaveCount(1);
+    await expect(openCard.locator(':text-is("₩100,000 중")')).toHaveCount(1);
+    await expect(openCard.locator(':text-is("40% 달성")')).toHaveCount(1);
+    await expect(openCard.locator('.theme-progress [data-slot="progress-indicator"]')).toHaveAttribute(
       "style",
       /width:\s*40%/,
     );
 
     // expect: 상태 라벨은 `마음 모으는 중` 그대로이고 `이 선물에 마음 보태기` summary 도 계속 보인다 (아직 미달성).
-    await expect(card.getByText("마음 모으는 중", { exact: true })).toBeVisible();
-    await expect(
-      card.getByText("이 선물에 마음 보태기", { exact: true }),
-    ).toBeVisible();
+    await expect(openCard.locator(':text-is("마음 모으는 중")')).toHaveCount(1);
+    await expect(openCard.locator(':text-is("이 선물에 마음 보태기")')).toHaveCount(1);
 
     // expect: 요약 `모인 마음` 이 `₩40,000` 이다.
     await expect(gatheredAmount).toHaveText("₩40,000");

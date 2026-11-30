@@ -170,7 +170,7 @@ function AdminShellSkeleton() {
 
         <div className="mt-6 border-t border-line px-1.5 pt-4">
           <div className="text-caption font-semibold text-zinc-500">계정</div>
-          <div className="mt-1.5 h-3 w-32 animate-pulse rounded bg-zinc-200" />
+          <div className="mt-1.5 h-3 w-32 animate-pulse motion-reduce:animate-none rounded bg-zinc-200" />
         </div>
       </aside>
 
