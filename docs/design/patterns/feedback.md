@@ -79,7 +79,7 @@
 ## 차이와 미결정
 
 - 로딩을 몇 ms 뒤에 표시하거나 최소 몇 ms 유지하는 시간 규칙은 없습니다. 현 skeleton의 개수·모양을 완성 화면과 항상 동일한 계약으로 일반화하지 않습니다. (2026-11-30 현행 유지 결정)
-- route skeleton의 `animate-pulse`에는 `motion-reduce:animate-none`을 붙입니다(2026-11-30 결정). 대상은 [루트 loading](../../../app/loading.tsx), [공개 loading](../../../app/wishlist/[slug]/loading.tsx), [관리자 loading](../../../app/admin/loading.tsx), [관리자 layout](../../../app/admin/layout.tsx)입니다. 관리자 안내의 reduced-motion과 그 밖 모션을 하나의 공통 정책으로 묶지는 않았습니다.
+- route skeleton의 `animate-pulse`에는 `motion-reduce:animate-none`을 붙입니다(2026-11-30 결정). 대상은 [루트 loading](../../../app/loading.tsx), [공개 loading](../../../app/wishlist/[slug]/loading.tsx), [관리자 loading](../../../app/admin/loading.tsx), [관리자 layout](../../../app/admin/layout.tsx)입니다. 관리자 안내의 reduced-motion과 그 밖 모션을 하나의 공통 정책으로 묶지는 않았습니다. (2026-11-30 현행 유지 결정)
 
 ## 확인 방법
 
