@@ -8,12 +8,14 @@ import { PublicBankAccountCard } from "@/components/public-bank-account-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { PUBLIC_WISHLIST_COPY } from "@/src/lib/design/copy";
 import {
-  accountRevealTabTarget,
-  listDialogTabStops,
-  restoreAccountRevealTriggerFocus,
-} from "@/src/lib/public-wishlist/account-reveal-focus";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { PUBLIC_WISHLIST_COPY } from "@/src/lib/design/copy";
+import { restoreAccountRevealTriggerFocus } from "@/src/lib/public-wishlist/account-reveal-focus";
 import { buildCreateCtaHref } from "@/src/lib/share/share-url";
 import type { PublicBankAccountView } from "@/src/lib/public-wishlist/types";
 
@@ -84,13 +86,14 @@ export function PublicWishlistToastEvents({
     router.replace(nextUrl, { scroll: false });
   }, [account, pathname, router, searchParams]);
 
-  if (!accountModalOpen || !account) {
+  if (!account) {
     return null;
   }
 
   return (
     <AccountRevealModal
       account={account}
+      open={accountModalOpen}
       onClose={() => setAccountModalOpen(false)}
     />
   );
@@ -141,101 +144,79 @@ function getParticipationErrorMessage(error: string): string {
 
 function AccountRevealModal({
   account,
+  open,
   onClose,
 }: {
   account: PublicBankAccountView;
+  open: boolean;
   onClose: () => void;
 }) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const onCloseRef = useRef(onClose);
-
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  }, [onClose]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-
-    if (!dialog) {
-      return;
-    }
-
-    dialog.querySelector<HTMLButtonElement>("[data-account-copy]")?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closeAccountReveal(() => onCloseRef.current());
-        return;
-      }
-
-      if (event.key !== "Tab") {
-        return;
-      }
-
-      const next = accountRevealTabTarget(
-        listDialogTabStops(dialog),
-        document.activeElement,
-        event.shiftKey,
-      );
-
-      if (!next) {
-        return;
-      }
-
-      event.preventDefault();
-      next.focus();
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, []);
+  const themePage =
+    open && typeof document !== "undefined"
+      ? document.querySelector<HTMLElement>(".theme-page")
+      : null;
 
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={PUBLIC_WISHLIST_COPY.fundingSuccessTitle}
-      className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-5"
-    >
-      <Card asChild variant="theme" className="w-full max-w-sm p-6">
-        <section>
-          <Badge asChild variant="theme-alt">
-            <p>thank you</p>
-          </Badge>
-          <h2 className="mt-4 text-2xl font-black tracking-normal text-(--headline)">
-            {PUBLIC_WISHLIST_COPY.fundingSuccessTitle}
-          </h2>
-          <p className="mt-2 text-sm font-semibold leading-6 text-(--ink-muted)">
-            {PUBLIC_WISHLIST_COPY.fundingSuccessDescription}
-          </p>
-          <PublicBankAccountCard account={account} className="mt-5" />
-          <p className="mt-3 text-xs font-semibold text-(--ink-muted)">
-            {PUBLIC_WISHLIST_COPY.fundingSuccessCorrectionNote}
-          </p>
-          <Button
-            asChild
-            variant="theme-accent"
-            size="block"
-            className="mt-5 h-11 text-sm"
-          >
-            <Link href={POST_PARTICIPATION_CTA_HREF}>
-              {PUBLIC_WISHLIST_COPY.postCreateCtaLabel}
-            </Link>
-          </Button>
-          <Button
-            type="button"
-            variant="theme"
-            size="block"
-            className="mt-3 h-11 text-sm"
-            onClick={() => closeAccountReveal(onClose)}
-          >
-            {PUBLIC_WISHLIST_COPY.accountModalClose}
-          </Button>
-        </section>
-      </Card>
-    </div>
+    <Dialog open={open} onOpenChange={() => {}}>
+      <DialogContent
+        container={themePage}
+        className="fixed inset-0 z-50 grid w-auto max-w-none translate-x-0 translate-y-0 place-items-center gap-0 rounded-none bg-transparent p-5 shadow-none"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement | null)?.querySelector<HTMLButtonElement>("[data-account-copy]")?.focus();
+        }}
+        onEscapeKeyDown={(event) => {
+          event.preventDefault();
+          closeAccountReveal(onClose);
+        }}
+        onPointerDownOutside={(event) => {
+          event.preventDefault();
+        }}
+        onInteractOutside={(event) => {
+          event.preventDefault();
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+        }}
+      >
+        <Card asChild variant="theme" className="w-full max-w-sm p-6">
+          <section>
+            <Badge asChild variant="theme-alt">
+              <p>thank you</p>
+            </Badge>
+            <DialogTitle className="mt-4 text-2xl font-black tracking-normal text-(--headline)">
+              {PUBLIC_WISHLIST_COPY.fundingSuccessTitle}
+            </DialogTitle>
+            <DialogDescription className="mt-2 text-sm font-semibold leading-6 text-(--ink-muted)">
+              {PUBLIC_WISHLIST_COPY.fundingSuccessDescription}
+            </DialogDescription>
+            <PublicBankAccountCard account={account} className="mt-5" />
+            <p className="mt-3 text-xs font-semibold text-(--ink-muted)">
+              {PUBLIC_WISHLIST_COPY.fundingSuccessCorrectionNote}
+            </p>
+            <Button
+              asChild
+              variant="theme-accent"
+              size="block"
+              className="mt-5 h-11 text-sm"
+            >
+              <Link href={POST_PARTICIPATION_CTA_HREF}>
+                {PUBLIC_WISHLIST_COPY.postCreateCtaLabel}
+              </Link>
+            </Button>
+            <Button
+              type="button"
+              variant="theme"
+              size="block"
+              className="mt-3 h-11 text-sm"
+              onClick={() => closeAccountReveal(onClose)}
+            >
+              {PUBLIC_WISHLIST_COPY.accountModalClose}
+            </Button>
+          </section>
+        </Card>
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import {
   ACCOUNT_REVEAL_RETURN_FOCUS_KEY,
-  accountRevealTabTarget,
   openDetailsAndFocus,
   rememberAccountRevealTrigger,
   restoreAccountRevealTriggerFocus,
@@ -69,24 +68,6 @@ describe("account reveal focus", () => {
     expect(focused).toBe(true);
   });
 
-  test("keeps Tab inside the dialog and wraps at both ends", () => {
-    const copy = { name: "계좌번호 복사" };
-    const link = { name: "link" };
-    const close = { name: "닫기" };
-    const outside = { name: "outside" };
-    const stops = [copy, link, close];
-
-    expect(accountRevealTabTarget(stops, copy, false)).toBeNull();
-    expect(accountRevealTabTarget(stops, link, false)).toBeNull();
-    expect(accountRevealTabTarget(stops, close, false)).toBe(copy);
-    expect(accountRevealTabTarget(stops, outside, false)).toBe(copy);
-    expect(accountRevealTabTarget(stops, copy, true)).toBe(close);
-    expect(accountRevealTabTarget(stops, link, true)).toBeNull();
-    expect(accountRevealTabTarget(stops, close, true)).toBeNull();
-    expect(accountRevealTabTarget(stops, outside, true)).toBe(close);
-    expect(accountRevealTabTarget([], copy, false)).toBeNull();
-  });
-
   test("returns focus to the send button while it is still on the card", () => {
     const result = restoreFocus(
       "participation-submit-wish-1",
@@ -137,10 +118,23 @@ describe("account reveal focus", () => {
     expect(copySource).toContain("PUBLIC_WISHLIST_COPY.accountCopyCopied");
     expect(copySource).toContain("PUBLIC_WISHLIST_COPY.accountCopySuccess");
     expect(copySource).toContain("PUBLIC_WISHLIST_COPY.accountCopyError");
-    expect(dialogSource).toContain('querySelector<HTMLButtonElement>("[data-account-copy]")?.focus()');
-    expect(dialogSource).toContain('event.key === "Escape"');
-    expect(dialogSource).toContain('event.key !== "Tab"');
-    expect(dialogSource).toContain("accountRevealTabTarget");
+    expect(dialogSource).toContain('from "@/components/ui/dialog"');
+    expect(dialogSource).toContain("DialogTitle");
+    expect(dialogSource).toContain("DialogDescription");
+    expect(dialogSource).toContain('document.querySelector<HTMLElement>(".theme-page")');
+    expect(dialogSource).toContain("onOpenAutoFocus");
+    expect(dialogSource).toContain(
+      'querySelector<HTMLButtonElement>("[data-account-copy]")?.focus()',
+    );
+    expect(dialogSource).toContain("onEscapeKeyDown");
+    expect(dialogSource).toContain("closeAccountReveal(onClose)");
+    expect(dialogSource).toContain("onPointerDownOutside");
+    expect(dialogSource).toContain("onInteractOutside");
+    expect(dialogSource).toContain("event.preventDefault()");
+    expect(dialogSource).not.toContain("accountRevealTabTarget");
+    expect(dialogSource).not.toContain(
+      "aria-label={PUBLIC_WISHLIST_COPY.fundingSuccessTitle}",
+    );
     expect(dialogSource).toContain("restoreAccountRevealTriggerFocus");
     expect(submitSource).toContain("rememberAccountRevealTrigger");
     expect(viewSource).toContain("participationSubmitId(item.id)");

@@ -1,10 +1,10 @@
 # 상태와 피드백
 
-코드 대조일: 2026-10-30
+코드 대조일: 2026-10-30. 차이와 미결정 정리: 2026-11-30.
 
 [디자인 가이드](../README.md) · [기초 규칙](../foundations.md) · [폼](form.md) · [확인창](confirm-dialog.md) · [위시 카드](wish-card.md) · [온보딩](onboarding.md) · [메시지함](messages.md) · [공유 흐름](share-flow.md)
 
-이 문서는 사용자가 기다림·처리 결과·빈 목록·확인 행동을 이해하도록 기존 표현을 선택하는 안내입니다. 같은 기능의 기존 문맥을 우선하며, 현재 구현의 존재와 품질 검증 완료를 구분합니다. 새 표시 시간 기준이나 모달·로딩 정책은 정하지 않습니다.
+이 문서는 사용자가 기다림·처리 결과·빈 목록·확인 행동을 이해하도록 기존 표현을 선택하는 안내입니다. 같은 기능의 기존 문맥을 우선하며, 현재 구현의 존재와 품질 검증 완료를 구분합니다. 새 표시 시간 기준은 정하지 않습니다. 계좌 모달과 skeleton pulse는 아래 구현을 따릅니다.
 
 ## 사용 상황
 
@@ -58,7 +58,7 @@
 ### 모달과 행동 확인
 
 - **첫 진입 안내:** [관리자 안내](../../../app/admin/admin-guide-dialog.tsx)는 Radix Dialog의 Title·Description·Portal을 사용하고 주요 버튼 초기 포커스, Escape 처리, 상태 알림을 구현합니다. 기능별 사용 규칙은 [안내 설계](../../superpowers/specs/2026-07-22-admin-first-entry-guide-design.md)를 따릅니다. 이것이 모든 모달의 접근성 감사를 완료했다는 뜻은 아닙니다.
-- **금액 참여 후 계좌 안내:** [AccountRevealModal](../../../components/public-wishlist-toast-events.tsx)은 커스텀 `role="dialog"`와 닫기 버튼입니다. Radix 안내와 같은 포커스 트랩·Escape·복원 처리를 확인할 수 없으므로 접근성 재사용 사례로 일반화하지 않습니다.
+- **금액 참여 후 계좌 안내:** [AccountRevealModal](../../../components/public-wishlist-toast-events.tsx)은 [Dialog](../../../components/ui/dialog.tsx)(Radix Dialog)입니다. Portal 대상은 `.theme-page`라 테마 토큰이 유지됩니다. 오버레이는 `bg-black/50`, 본문은 Card `theme`의 `max-w-sm p-6`입니다. 제목은 Dialog.Title, 설명은 Dialog.Description이고 `aria-label`은 없습니다. 열리면 포커스는 `계좌번호 복사`로 가고, `Esc`와 `닫기`는 `closeAccountReveal`로 같은 경로를 탑니다. 바깥 클릭은 닫지 않습니다. 포커스 트랩은 Radix가 맡고, 닫히면 참여를 보낸 버튼(없으면 선물 제목)으로 돌아갑니다(2026-11-30 결정).
 - **참여 숨김:** [HideMessageForm](../../../app/admin/messages/hide-message-form.tsx)은 [확인창](confirm-dialog.md)으로 금액 차감과 복구 가능 여부를 안내한 뒤 같은 POST(`intent=hide`)를 제출합니다. 여는 버튼은 Button `subtle`이고 확인 버튼은 `admin`입니다(2026-11-24).
 - **선물 삭제:** [DeleteWishForm](../../../app/admin/wishes/delete-wish-form.tsx)은 [확인창](confirm-dialog.md)으로 되돌릴 수 없음을 알리고, 모인 금액이 있으면 금액 기록도 함께 지워지고 메시지는 남는다고 안내한 뒤 같은 POST(`_method=delete`)를 제출합니다(2026-11-21 추가, 2026-11-24 확인창). 실제 삭제 범위 근거: [스키마의 `funding_logs` cascade·`messages.wish_item_id` set null](../../../src/lib/db/schema/service.ts).
 - **계좌 삭제:** 계좌가 저장돼 있을 때만 [설정](../../../app/admin/settings/page.tsx)의 계좌 공개 칸 아래에 `계좌 삭제` 버튼이 보입니다(2026-11-22). 버튼은 [확인창](confirm-dialog.md)을 열고, 확인하면 큰 설정 폼 밖에 있는 [DeleteBankAccountForm](../../../app/admin/settings/delete-bank-account-form.tsx)을 제출합니다. 여는 버튼은 Button `danger`이고 확인 버튼은 `danger-solid`입니다. 확인 문구와 성공·실패 토스트는 [ADMIN_COPY](../../../src/lib/design/copy.ts)에 있습니다. 세 칸을 비우고 저장하는 경로는 계좌 행을 지우지 않습니다.
@@ -74,19 +74,17 @@
 2. 성공·오류·빈 목록을 구분합니다. 필터 0건을 첫 데이터 0건으로 바꾸거나 정상 빈 목록을 오류 경계로 처리하지 않습니다. 근거: 위 빈 상태 분기.
 3. 결과에 필요한 다음 행동과 실제 영향을 유지합니다. 계좌 미등록 안내·참여 숨김의 금액 변화·초기화 유지 대상을 단순한 성공 문구로 지우지 않습니다. 근거: 위 POST·확인 흐름.
 4. 재시도·처음으로·닫기·필터 해제 등 해당 경로의 복귀 수단을 유지합니다. 라우트 실패와 저장 실패를 하나의 복사된 화면으로 바꾸지 않습니다. 근거: 위 경계·토스트·모달 구현.
-5. 모달에 `role`이 있다는 이유만으로 키보드·스크린 리더 동작까지 보장된다고 설명하지 않습니다. 기능별 구현과 수동 확인 결과를 구분합니다. 근거: 위 두 모달의 구조 차이.
+5. 모달에 `role`이 있다는 이유만으로 키보드·스크린 리더 동작까지 보장된다고 설명하지 않습니다. 기능별 구현과 수동 확인 결과를 구분합니다. 근거: 위 모달 구현.
 
 ## 차이와 미결정
 
-- 관리자 mutation 오류 중 공개 주소(`invalid_slug`·`reserved_slug`·`duplicate_slug`)·계좌번호 형식·선물 저장 오류는 [AdminToastEvents](../../../app/admin/admin-toast-events.tsx)가 `ADMIN_COPY`의 코드별 문구로 보여 주고, 나머지 설정 오류와 `unexpected`는 일반 문구 `요청을 처리하지 못했어요.`입니다(2026-11-21 코드 대조). 공개 참여는 코드별 문구입니다. 필드 오류·오류 요약과 토스트의 공통 분담은 [폼 가이드](form.md)의 미결정 사항입니다.
-- 로딩을 몇 ms 뒤에 표시하거나 최소 몇 ms 유지하는 시간 규칙은 없습니다. 현 skeleton의 개수·모양을 완성 화면과 항상 동일한 계약으로 일반화하지 않습니다.
-- 관리자 안내에는 reduced-motion 처리가 있으나 route skeleton의 pulse 등 전체 모션의 공통 대응이 완료된 것은 아닙니다. 전체 정책은 미결정입니다.
-- 커스텀 계좌 모달의 포커스·Escape·포커스 복원은 미검증입니다. 공개 토스트는 `body:has(.theme-page[data-theme=...])`로 전역 Toaster에 토큰을 전달하도록 정의되어 있지만, 이번 정적 대조로 실제 표시·대비의 검증 완료를 주장하지 않습니다. 근거: [모달 구현](../../../components/public-wishlist-toast-events.tsx), [전역 Toaster](../../../app/layout.tsx), [토스트 CSS](../../../app/globals.css), [공개 토큰](../../../app/public-themes.css).
+- 로딩을 몇 ms 뒤에 표시하거나 최소 몇 ms 유지하는 시간 규칙은 없습니다. 현 skeleton의 개수·모양을 완성 화면과 항상 동일한 계약으로 일반화하지 않습니다. (2026-11-30 현행 유지 결정)
+- route skeleton의 `animate-pulse`에는 `motion-reduce:animate-none`을 붙입니다(2026-11-30 결정). 대상은 [루트 loading](../../../app/loading.tsx), [공개 loading](../../../app/wishlist/[slug]/loading.tsx), [관리자 loading](../../../app/admin/loading.tsx), [관리자 layout](../../../app/admin/layout.tsx)입니다. 관리자 안내의 reduced-motion과 그 밖 모션을 하나의 공통 정책으로 묶지는 않았습니다. (2026-11-30 현행 유지 결정)
 
 ## 확인 방법
 
 - 소스 연결: [전역 토스트 계약](../../../src/lib/design/global-toast-contract.test.ts), [관리자 토스트 계약](../../../src/lib/design/admin-toast-contract.test.ts), [공개 결과 계약](../../../src/lib/public-participation/ui-contract.test.ts), [안내 UI 계약](../../../src/lib/design/admin-guide-ui-contract.test.ts).
-- 브라우저 결과: [클립보드 실패 토스트](../../../tests/sample/clipboard-failure-toasts.spec.ts), [공유 경로](../../../tests/sample/native-share-paths.spec.ts), [계좌 복사](../../../tests/sample/copy-account-number.spec.ts). 샘플은 실제 참여 저장 성공·실패 검증을 대신하지 않습니다.
+- 브라우저 결과: [클립보드 실패 토스트](../../../tests/sample/clipboard-failure-toasts.spec.ts), [공유 경로](../../../tests/sample/native-share-paths.spec.ts), [계좌 복사](../../../tests/sample/copy-account-number.spec.ts), [계좌 모달 포커스](../../../tests/wishlist/account-reveal-dialog.spec.ts). 샘플은 실제 참여 저장 성공·실패 검증을 대신하지 않습니다.
 - 변경한 화면은 대기·예외·정상 빈 목록·필터 0건·행동 결과를 구분해 확인합니다. 모달 변경은 키보드 진입·이동·닫기·복원과 상태 읽기를 별도로 확인합니다.
 
 이 문서 작성은 정적 코드 대조입니다. 위 테스트·접근성 수동 감사·실환경 동작은 새로 실행하지 않았습니다. 검사 명령은 [package.json](../../../package.json)의 `pnpm test`, `pnpm test:e2e`를 사용합니다.

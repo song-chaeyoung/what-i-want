@@ -51,6 +51,9 @@ describe("public theme contract", () => {
     expect(source).not.toContain(".pub-pill");
     expect(source).toContain(".theme-field");
     expect(source).toContain("background: var(--field-bg);");
+    expect(source).toContain(".theme-field:focus-visible {");
+    expect(source).toContain("outline: 2px solid var(--headline);");
+    expect(source).toContain("outline-offset: 2px;");
     expect(source).not.toContain(".pub-" + "field");
     expect(source).toContain('.theme-page[data-theme="mono_bw"] .theme-header .theme-pill');
     expect(source).toContain('.theme-progress > [data-slot="progress-indicator"]');

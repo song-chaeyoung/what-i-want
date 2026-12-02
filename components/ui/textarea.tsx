@@ -14,7 +14,7 @@ const textareaVariants = cva("", {
         "w-full resize-none rounded-md border border-line bg-white px-3 py-2 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400",
       onboarding:
         "w-full resize-none rounded-md border border-line px-3 py-2 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400",
-      theme: "theme-field w-full resize-none px-3 py-2 text-sm font-bold outline-none",
+      theme: "theme-field w-full resize-none px-3 py-2 text-sm font-bold",
     },
   },
   defaultVariants: {

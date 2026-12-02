@@ -1,6 +1,6 @@
 # 폼
 
-코드 대조일: 2026-10-30
+코드 대조일: 2026-10-30. 차이와 미결정 정리: 2026-11-30.
 
 [디자인 가이드](../README.md) · [기초 규칙](../foundations.md) · [피드백](feedback.md) · [위시 카드](wish-card.md) · [온보딩](onboarding.md) · [메시지함](messages.md) · [공유 흐름](share-flow.md)
 
@@ -62,11 +62,10 @@
 
 ## 차이와 미결정
 
-- **실패 시 입력 유지:** 현재 redirect 흐름은 필드별 오류·입력 상태를 반환하는 공통 구조가 아닙니다. 실환경 실패 후 값 복원은 별도 확인이 필요하며 모든 폼에서 보장된다고 쓰지 않습니다.
-- **오류 위치:** 공개 참여는 코드별 토스트, 관리자 mutation 오류는 대부분 일반 토스트, 온보딩은 페이지 인라인입니다. 필드별 오류·오류 요약·`aria-describedby`를 포함한 공통 정책은 아직 정하지 않았습니다.
-- **pending:** 공개 참여와 링크 불러오기는 구현되어 있지만 관리자 저장 전체의 공통 대기·중복 제출 표준은 없습니다.
-- **포커스:** 관리자·온보딩 입력은 `focus:border-zinc-400`이고 공개 입력은 `outline-none`이며 `.theme-field`에 별도 포커스 스타일이 없습니다. 현재 값을 접근성 검증 완료 규칙으로 채택하지 않습니다. 근거: [Input](../../../components/ui/input.tsx), [공개 CSS](../../../app/public-themes.css).
-- **라이브러리:** 현재 네이티브 폼과 서비스 검증으로 흐름을 설명할 수 있습니다. RHF/Zod 도입은 이 가이드의 선행 조건이 아니며, 도입 필요 여부를 영구적으로 결정하지도 않습니다. 근거: [의존성](../../../package.json), 위 제출·검증 구현.
+- **실패 시 입력 유지:** 현재 redirect 흐름은 필드별 오류·입력 상태를 반환하는 공통 구조가 아닙니다. 실환경 실패 후 값 복원은 별도 확인이 필요하며 모든 폼에서 보장된다고 쓰지 않습니다. (2026-11-30 현행 유지 결정)
+- **오류 위치:** 공개 참여는 코드별 토스트, 관리자 mutation 오류는 대부분 일반 토스트, 온보딩은 페이지 인라인입니다. 필드별 오류·오류 요약·`aria-describedby`를 포함한 공통 정책은 아직 정하지 않았습니다. (2026-11-30 현행 유지 결정)
+- **pending:** 공개 참여와 링크 불러오기는 구현되어 있지만 관리자 저장 전체의 공통 대기·중복 제출 표준은 없습니다. (2026-11-30 현행 유지 결정)
+- **포커스:** 공개 입력(Input·Textarea `theme`)은 `outline-none`을 쓰지 않습니다. `.theme-field:focus-visible`은 `outline: 2px solid var(--headline); outline-offset: 2px`입니다. `--headline`은 공개 테마가 이미 정의한 제목색 토큰입니다. 카드(`.theme-card`) 안에서는 기존처럼 `--headline`이 `--ink`로 다시 정의되어 링도 그 색을 따릅니다(2026-11-30 결정). 관리자·온보딩 입력은 `focus:border-zinc-400`입니다. 근거: [Input](../../../components/ui/input.tsx), [Textarea](../../../components/ui/textarea.tsx), [공개 CSS](../../../app/public-themes.css), [Tailwind 계약](../../../src/lib/design/tailwind-brand-utility.test.ts).
 
 ## 확인 방법
 

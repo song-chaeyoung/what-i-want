@@ -17,8 +17,8 @@ const onboardingInput =
   "h-11 w-full rounded-md border border-line px-3 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400";
 const onboardingTextarea =
   "w-full resize-none rounded-md border border-line px-3 py-2 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400";
-const themeInput = "theme-field h-10 w-full px-3 text-sm font-bold outline-none";
-const themeTextarea = "theme-field w-full resize-none px-3 py-2 text-sm font-bold outline-none";
+const themeInput = "theme-field h-10 w-full px-3 text-sm font-bold";
+const themeTextarea = "theme-field w-full resize-none px-3 py-2 text-sm font-bold";
 
 function read(path: string) {
   return readFileSync(join(root, path), "utf8");

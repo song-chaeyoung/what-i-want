@@ -14,7 +14,7 @@ const inputVariants = cva("", {
         "h-10 w-full rounded-md border border-line bg-white px-3 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400",
       onboarding:
         "h-11 w-full rounded-md border border-line px-3 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400",
-      theme: "theme-field h-10 w-full px-3 text-sm font-bold outline-none",
+      theme: "theme-field h-10 w-full px-3 text-sm font-bold",
     },
   },
   defaultVariants: {

@@ -81,34 +81,6 @@ export function restoreAccountRevealTriggerFocus(): void {
   document.getElementById(headingId)?.focus();
 }
 
-export function accountRevealTabTarget<T>(
-  tabStops: readonly T[],
-  active: unknown,
-  shiftKey: boolean,
-): T | null {
-  if (tabStops.length === 0) {
-    return null;
-  }
-
-  const first = tabStops[0];
-  const last = tabStops[tabStops.length - 1];
-  const inside = tabStops.some((stop) => stop === active);
-
-  if (shiftKey) {
-    return !inside || active === first ? last : null;
-  }
-
-  return !inside || active === last ? first : null;
-}
-
-export function listDialogTabStops(root: ParentNode): HTMLElement[] {
-  return Array.from(
-    root.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    ),
-  ).filter((element) => !element.hasAttribute("disabled"));
-}
-
 function isDetailsElement(value: unknown): value is { open: boolean } {
   return (
     typeof value === "object" &&
