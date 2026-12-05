@@ -141,7 +141,6 @@ const previousPub = {
     "--label-transform": "none",
     "--label-weight": "700",
     "--accent-main": "#0f766e",
-    "--stat-accent": "#0f766e",
     "--point": "#f97316",
     "--on-point": "#fff",
     "--card-border": "2px solid #171717",
@@ -178,7 +177,6 @@ const previousPub = {
     "--bank-bg": "#ccfbf1",
     "--bank-ink": "#134e4a",
     "--tint-blush": "#ffe4e6",
-    "--msg-sub": "#9d174d",
   },
   mono_bw: {
     "--surface-page": "#ffffff",
@@ -203,7 +201,6 @@ const previousPub = {
     "--label-transform": "uppercase",
     "--label-weight": "700",
     "--accent-main": "#111",
-    "--stat-accent": "#fff",
     "--point": "#111",
     "--on-point": "#fff",
     "--card-border": "1.5px solid #111",
@@ -240,7 +237,6 @@ const previousPub = {
     "--bank-bg": "#f6f6f6",
     "--bank-ink": "#333",
     "--tint-blush": "#fafafa",
-    "--msg-sub": "#6b6b6b",
   },
   soft_pastel: {
     "--surface-page": "#fbf5ff",
@@ -265,7 +261,6 @@ const previousPub = {
     "--label-transform": "none",
     "--label-weight": "700",
     "--accent-main": "#7fb8ab",
-    "--stat-accent": "#7fb8ab",
     "--point": "#f79f97",
     "--on-point": "#fff",
     "--card-border": "none",
@@ -302,7 +297,6 @@ const previousPub = {
     "--bank-bg": "#dff1ec",
     "--bank-ink": "#3f7a6e",
     "--tint-blush": "#fdeef5",
-    "--msg-sub": "#c77ba0",
     "--gift-soft-bg": "#ffe1ec",
     "--gift-soft-ink": "#bd6595",
   },
@@ -580,14 +574,14 @@ describe("semantic token aliases", () => {
     expect(publicThemesCss).toContain("color: var(--label-color);");
     expect(publicThemesCss).not.toContain("--" + "card-shadow-lg");
     expect(publicThemesCss).not.toContain("--" + "msg-title");
+    expect(publicThemesCss).not.toContain("--" + "stat-accent");
+    expect(publicThemesCss).not.toContain("--" + "msg-sub");
     expect(publicThemesCss).toContain("gap: var(--pill-gap);");
     expect(publicThemesCss).toContain("padding: var(--pill-pad);");
     expect(publicThemesCss).toContain("gap: var(--btn-gap);");
     expect(publicThemesCss).toContain("padding: var(--btn-pad);");
     expect(publicThemesCss).toContain("border: 1.5px solid var(--divider-color);");
     expect(publicThemesCss).toContain("--toast-border: 1.5px solid #f0dfe9;");
-    expect(publicThemesCss).not.toMatch(/var\(--stat-accent\)/);
-    expect(publicThemesCss).not.toMatch(/var\(--msg-sub\)/);
     expect(publicThemesCss.includes(removedPrefix)).toBe(false);
 
     for (const themeId of ["pixel_y2k", "mono_bw", "soft_pastel"] as const) {

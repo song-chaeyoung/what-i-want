@@ -997,8 +997,6 @@ async function readProbes(
         bgDots: style.getPropertyValue("--bg-dots").trim(),
         dotSize: style.getPropertyValue("--dot-size").trim(),
         headerDots: style.getPropertyValue("--header-dots").trim(),
-        statAccent: style.getPropertyValue("--stat-accent").trim(),
-        msgSub: style.getPropertyValue("--msg-sub").trim(),
       };
     }),
   );
@@ -1421,8 +1419,6 @@ const themeRole = {
     divider: "#171717",
     dots: "dots",
     dotSize: "18px",
-    statAccent: "#0f766e",
-    msgSub: "#9d174d",
   },
   mono_bw: {
     pillBg: "transparent",
@@ -1440,8 +1436,6 @@ const themeRole = {
     divider: "#111111",
     dots: "none",
     dotSize: "0",
-    statAccent: "#fff",
-    msgSub: "#6b6b6b",
   },
   soft_pastel: {
     pillBg: "#ffe1ec",
@@ -1459,8 +1453,6 @@ const themeRole = {
     divider: "#f0dfe9",
     dots: "none",
     dotSize: "0",
-    statAccent: "#7fb8ab",
-    msgSub: "#c77ba0",
   },
 } as const;
 
@@ -1473,8 +1465,6 @@ type RoleProbe = {
   bgDots: string;
   dotSize: string;
   headerDots: string;
-  statAccent: string;
-  msgSub: string;
 };
 
 function expectPaint(actual: string, expected: string, label: string) {
@@ -1565,12 +1555,6 @@ function expectRoleTokens(
   expect(page!.dotSize, `${label} dot size`).toBe(expected.dotSize);
   expectDots(header!.headerDots, expected.dots, `${label} header dots`);
   expectDots(header!.backgroundImage, expected.dots, `${label} header image`);
-  expect(page!.statAccent.replace(/\s+/g, "").toLowerCase(), `${label} stat accent`).toBe(
-    expected.statAccent.replace(/\s+/g, "").toLowerCase(),
-  );
-  expect(page!.msgSub.replace(/\s+/g, "").toLowerCase(), `${label} message sub`).toBe(
-    expected.msgSub.replace(/\s+/g, "").toLowerCase(),
-  );
 }
 
 function expectThemeSurface(
