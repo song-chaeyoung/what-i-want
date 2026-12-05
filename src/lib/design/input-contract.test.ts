@@ -10,13 +10,13 @@ import { cn } from "@/lib/utils";
 const root = process.cwd();
 
 const adminInput =
-  "h-10 w-full rounded-md border border-line bg-white px-3 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400";
+  "h-10 w-full rounded-md border border-line bg-plain px-3 text-sm text-ink-body outline-none placeholder:text-ink-placeholder focus:border-line-focus";
 const adminTextarea =
-  "w-full resize-none rounded-md border border-line bg-white px-3 py-2 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400";
+  "w-full resize-none rounded-md border border-line bg-plain px-3 py-2 text-sm text-ink-body outline-none placeholder:text-ink-placeholder focus:border-line-focus";
 const onboardingInput =
-  "h-11 w-full rounded-md border border-line px-3 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400";
+  "h-11 w-full rounded-md border border-line px-3 text-sm text-ink-body outline-none placeholder:text-ink-placeholder focus:border-line-focus";
 const onboardingTextarea =
-  "w-full resize-none rounded-md border border-line px-3 py-2 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400";
+  "w-full resize-none rounded-md border border-line px-3 py-2 text-sm text-ink-body outline-none placeholder:text-ink-placeholder focus:border-line-focus";
 const themeInput = "theme-field h-10 w-full px-3 text-sm font-bold";
 const themeTextarea = "theme-field w-full resize-none px-3 py-2 text-sm font-bold";
 

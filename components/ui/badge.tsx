@@ -22,7 +22,7 @@ const badgeVariants = cva("", {
         "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-bold",
       "status-dot": "h-1.5 w-1.5 rounded-full",
       count:
-        "inline-flex h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-full bg-point px-1 text-micro font-bold leading-none text-white",
+        "inline-flex h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-full bg-point px-1 text-micro font-bold leading-none text-on-dark",
     },
     tone: {
       open: "",
@@ -50,12 +50,12 @@ const badgeVariants = cva("", {
     {
       variant: "status",
       tone: "hidden",
-      class: "bg-muted-tint text-zinc-600",
+      class: "bg-muted-tint text-ink-subtle",
     },
     { variant: "status-dot", tone: "open", class: "bg-success" },
     { variant: "status-dot", tone: "paused", class: "bg-point" },
     { variant: "status-dot", tone: "fulfilled", class: "bg-info" },
-    { variant: "status-dot", tone: "hidden", class: "bg-zinc-400" },
+    { variant: "status-dot", tone: "hidden", class: "bg-ink-placeholder" },
   ],
   defaultVariants: {
     variant: "default",

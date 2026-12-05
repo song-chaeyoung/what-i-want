@@ -37,7 +37,7 @@ export default function RootError({
             <Button type="button" variant="cta" onClick={() => unstable_retry()}>
               다시 시도
             </Button>
-            <Button asChild variant="cta" className="bg-white text-ink hover:bg-mint">
+            <Button asChild variant="cta" className="bg-plain text-ink hover:bg-mint">
               <Link href="/">처음으로</Link>
             </Button>
           </div>

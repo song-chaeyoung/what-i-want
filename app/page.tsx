@@ -134,7 +134,7 @@ export default async function Home() {
             <Button
               asChild
               variant="cta"
-              className="bg-white text-ink hover:bg-mint sm:px-6"
+              className="bg-plain text-ink hover:bg-mint sm:px-6"
             >
               <Link href="/sample">
                 <span className="whitespace-normal break-keep">펀딩 예시 보기</span>
@@ -301,7 +301,7 @@ function SampleGiftImage({
       className="relative grid min-h-32 place-items-center border-r-2 border-ink"
       style={{ backgroundColor: background }}
     >
-      <div className="relative h-16 w-16 border-2 border-ink bg-white shadow-pixel-xs">
+      <div className="relative h-16 w-16 border-2 border-ink bg-plain shadow-pixel-xs">
         <span
           className="absolute left-1/2 top-0 h-full w-3 -translate-x-1/2 border-x-2 border-ink"
           style={{ backgroundColor: ribbon }}
@@ -310,8 +310,8 @@ function SampleGiftImage({
           className="absolute left-0 top-1/2 h-3 w-full -translate-y-1/2 border-y-2 border-ink"
           style={{ backgroundColor: ribbon }}
         />
-        <span className="absolute -top-5 left-2 h-5 w-5 border-2 border-ink bg-white" />
-        <span className="absolute -top-5 right-2 h-5 w-5 border-2 border-ink bg-white" />
+        <span className="absolute -top-5 left-2 h-5 w-5 border-2 border-ink bg-plain" />
+        <span className="absolute -top-5 right-2 h-5 w-5 border-2 border-ink bg-plain" />
       </div>
     </div>
   );

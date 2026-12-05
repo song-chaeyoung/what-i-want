@@ -106,7 +106,7 @@
 
 `#171717`는 기존 `ink`, `#fffdf7`는 `paper`, `#4c1d95`는 `purple`입니다. 이 유틸은 `--brand-*`를 가리키므로 `.theme-page` 안에서도 `:root` 색을 유지합니다. `#0f766e`를 `accent-main`으로 바꾼 곳은 `.theme-page` 밖입니다. `--color-accent-main`은 `var(--accent-main)`이라 공개 테마 안에서는 테마 색이 됩니다.
 
-카드 껍데기는 [Card](../../components/ui/card.tsx) variant입니다. `pixel`은 `border-2 border-ink`에 `paper` 또는 `white`, 그림자는 `shadow-pixel-xs`·`md`·`lg` 또는 없음입니다. `theme`은 `.theme-card`를 감쌉니다. `admin`은 `rounded-md border border-line bg-white`이고, 아래칸은 `border-t border-line bg-admin-subtle`, hover는 `bg-admin-bg`입니다. shadcn 기본 `default` variant는 그대로입니다.
+카드 껍데기는 [Card](../../components/ui/card.tsx) variant입니다. `pixel`은 `border-2 border-ink`에 `paper` 또는 `white`, 그림자는 `shadow-pixel-xs`·`md`·`lg` 또는 없음입니다. `theme`은 `.theme-card`를 감쌉니다. `admin`은 `rounded-md border border-line bg-plain`이고, 아래칸은 `border-t border-line bg-admin-subtle`, hover는 `bg-admin-bg`입니다. shadcn 기본 `default` variant는 그대로입니다.
 
 Tailwind는 문서의 옛 클래스 문자열도 유틸로 뽑습니다. [globals.css](../../app/globals.css)는 `@source not "../docs"`로 문서 경로를 스캔에서 빼, 지운 토큰 이름이 생성된 CSS에 다시 들어가지 않게 합니다. 앱과 컴포넌트 소스 탐지는 그대로입니다.
 
@@ -150,7 +150,7 @@ Tailwind는 문서의 옛 클래스 문자열도 유틸로 뽑습니다. [global
 
 `text-purple`, `border-ink`, `bg-mint`는 기존 브랜드 유틸이라 `.theme-page` 안에서도 `:root` 색입니다. 모노 선 그림의 `#111`은 `border-ink`(`#171717`)가 아니라 `border-(--ink)`·`text-(--ink)`입니다. `mono_bw`의 `--ink`는 `#111`입니다.
 
-필 클래스는 `.pub-pill`, `.pub-pill-alt`에서 `.theme-pill`, `.theme-pill-alt`로 이름을 바꿨습니다. 선언은 같고, `mono_bw` 헤더 예외는 `.theme-page[data-theme="mono_bw"] .theme-header .theme-pill`입니다. 호출은 [Badge](../../components/ui/badge.tsx)의 `theme`, `theme-alt`입니다. 관리자 상태 배지는 `status`·`status-dot`(tone `open`, `paused`, `fulfilled`, `hidden`)이고, 안 읽은 수는 `count`(`bg-point`)입니다. 숨김 글자와 점은 `text-zinc-600`, `bg-zinc-400`로 남겼습니다. 로그인·온보딩 주황 상자는 [Alert](../../components/ui/alert.tsx) `notice`(`border-2 border-point bg-warn-tint text-warn-ink`)입니다.
+필 클래스는 `.pub-pill`, `.pub-pill-alt`에서 `.theme-pill`, `.theme-pill-alt`로 이름을 바꿨습니다. 선언은 같고, `mono_bw` 헤더 예외는 `.theme-page[data-theme="mono_bw"] .theme-header .theme-pill`입니다. 호출은 [Badge](../../components/ui/badge.tsx)의 `theme`, `theme-alt`입니다. 관리자 상태 배지는 `status`·`status-dot`(tone `open`, `paused`, `fulfilled`, `hidden`)이고, 안 읽은 수는 `count`(`bg-point`)입니다. 숨김 글자와 점은 `text-ink-subtle`, `bg-ink-placeholder`입니다(2026-12-05에 이름만 바꿈). 로그인·온보딩 주황 상자는 [Alert](../../components/ui/alert.tsx) `notice`(`border-2 border-point bg-warn-tint text-warn-ink`)입니다.
 
 ## 입력 면
 
@@ -165,6 +165,32 @@ Tailwind는 문서의 옛 클래스 문자열도 유틸로 뽑습니다. [global
 입력 껍데기는 [Input](../../components/ui/input.tsx)·[Textarea](../../components/ui/textarea.tsx) variant입니다. `admin`은 높이 40px·흰 면, `onboarding`은 높이 44px·면 없음, `theme`은 `.theme-field`를 감쌉니다. shadcn 기본 `default`는 그대로입니다. 네이티브 `select`는 shadcn Select로 바꾸지 않고 `inputVariants`의 `admin` 클래스를 씁니다. 공개 입력 클래스는 `.theme-field`로 이름을 바꿨습니다. 선언은 `background: var(--field-bg)`, `border: var(--field-border)`, `border-radius: var(--field-radius)`입니다.
 
 그대로 둔 hex: OG 이미지. 안내 대화상자 그림자는 `shadow-[5px_5px_0_var(--ink-deep)]`, `sm:shadow-[7px_7px_0_var(--ink-deep)]`입니다. `--ink-deep`는 `#111827`이고, `--ink`(`#171717`)와 다릅니다.
+
+## 이름만 바꾼 Tailwind 기본 색 (1단계)
+
+2026-12-05에 Tailwind 기본 색(`white`, `black`, `zinc-*`)을 쓰던 공개·공통 화면 11곳과 공용 컴포넌트 37곳을 새 이름의 토큰으로 바꿨습니다. 코드 정리가 목적이라 화면은 바뀌지 않아야 합니다. 값은 설치된 `tailwindcss`(4.3.0)의 `theme.css`에 있는 그 색 값을 그대로 옮겼고(`white`·`black`은 `#fff`·`#000`), 투명도 수식(`/70`, `/45` 등)은 기존 유틸과 같은 `color-mix` 계산이 나옵니다. 온보딩(`app/onboarding`)과 관리자(`app/admin`) 파일은 2단계에서 같은 표로 바꿉니다.
+
+공개 테마가 덮어쓰는 이름(`--surface`, `--ink`, `--ink-muted`, `--point` 등)은 쓰지 않았습니다. 새 변수는 모두 [globals.css](../../app/globals.css)의 `:root`에만 있고, `@theme inline`의 `--color-*` 다리가 그 `:root` 변수를 직접 가리킵니다. [public-themes.css](../../app/public-themes.css)는 이 이름들을 선언하지 않습니다. 같은 값이어도 `--ink-mid`는 `--ink-muted`와, `--plain`은 `--surface`와 합치지 않습니다. 테마가 덮어쓰면 화면이 바뀌기 때문입니다.
+
+| 의미 토큰 | `:root` 값 | 원래 클래스 | 새 클래스 |
+| --- | --- | --- | --- |
+| `--plain` | `#fff` | `bg-white`, `bg-white/70` | `bg-plain`, `bg-plain/70` |
+| `--on-dark` | `#fff` | `text-white` | `text-on-dark` |
+| `--scrim` | `#000` | `bg-black/10`, `bg-black/45`, `bg-black/50` | `bg-scrim/10`, `bg-scrim/45`, `bg-scrim/50` |
+| `--ink-hover` | `#000` | `hover:bg-black` | `hover:bg-ink-hover` |
+| `--ink-body` | `oklch(27.4% 0.006 286.033)` (`zinc-800`) | `text-zinc-800` | `text-ink-body` |
+| `--ink-mid` | `oklch(37% 0.013 285.805)` (`zinc-700`) | `hover:text-zinc-700` | `hover:text-ink-mid` |
+| `--ink-subtle` | `oklch(44.2% 0.017 285.786)` (`zinc-600`) | `text-zinc-600` | `text-ink-subtle` |
+| `--ink-hint` | `oklch(55.2% 0.016 285.938)` (`zinc-500`) | `text-zinc-500` | `text-ink-hint` |
+| `--ink-placeholder` | `oklch(70.5% 0.015 286.067)` (`zinc-400`) | `placeholder:text-zinc-400`, `bg-zinc-400`(숨김 배지 점) | `placeholder:text-ink-placeholder`, `bg-ink-placeholder` |
+| `--line-focus` | `oklch(70.5% 0.015 286.067)` (`zinc-400`) | `focus:border-zinc-400` | `focus:border-line-focus` |
+| `--hover-tint` | `oklch(96.7% 0.001 286.375)` (`zinc-100`) | `hover:bg-zinc-100` | `hover:bg-hover-tint` |
+
+`hover:bg-zinc-100`은 기존 `--muted-tint`(`#f4f4f5`)를 쓰지 않고 `--hover-tint`를 새로 만들었습니다. `zinc-100`의 `oklch(96.7% 0.001 286.375)`는 sRGB로 `(243.88, 243.88, 244.63)`이라 `#f4f4f5`와 8비트로 반올림하면 같아도 값 자체는 같지 않기 때문입니다. `--muted-tint`는 그대로 숨김 배지 면(`bg-muted-tint`)에만 씁니다.
+
+적용한 곳: 홈 [page.tsx](../../app/page.tsx), [공개 위시리스트](../../components/public-wishlist-view.tsx), [로딩](../../app/wishlist/%5Bslug%5D/loading.tsx), [오류](../../app/error.tsx), [푸터](../../components/site-footer.tsx)와 [Button](../../components/ui/button.tsx)·[Input](../../components/ui/input.tsx)·[Textarea](../../components/ui/textarea.tsx)·[Badge](../../components/ui/badge.tsx)·[Card](../../components/ui/card.tsx)·[AlertDialog](../../components/ui/alert-dialog.tsx)·[Dialog](../../components/ui/dialog.tsx)입니다. 선물 대체 그림의 흰 면과 푸터도 테마색이 아니라 `bg-plain`으로 두어 지금 모습 그대로입니다. 공용 컴포넌트의 변형(`admin`, `white`, `cta` 등)은 관리자·온보딩·홈이 쓰므로 관리자 화면도 같은 클래스를 받지만 값이 같아 겉모습은 그대로입니다.
+
+확인은 [Tailwind 유틸 계약](../../src/lib/design/tailwind-brand-utility.test.ts)의 `token name step 1`이 합니다. 새 변수가 `:root`에만 있고 값이 `theme.css`와 같은지, 다리가 그 변수를 가리키는지, 공개 테마 CSS에 선언이 없는지를 봅니다. Chrome이 있으면 `app/globals.css`를 dev·production으로 컴파일해 옛 클래스와 새 클래스의 계산 색(기본·hover·focus·placeholder, 투명도 포함)이 같은지 비교합니다.
 
 ## 타이포
 

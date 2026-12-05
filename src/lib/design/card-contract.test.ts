@@ -41,7 +41,7 @@ describe("card variant contract", () => {
     expect(pixel).not.toContain("ring-foreground");
 
     expect(cardVariants({ variant: "pixel", surface: "white", shadow: "none" })).toContain(
-      "bg-white",
+      "bg-plain",
     );
     expect(cardVariants({ variant: "pixel", surface: "white", shadow: "none" })).not.toContain(
       "shadow-pixel",
@@ -55,7 +55,7 @@ describe("card variant contract", () => {
     const admin = cardVariants({ variant: "admin" });
     expect(admin).toContain("rounded-md");
     expect(admin).toContain("border-line");
-    expect(admin).toContain("bg-white");
+    expect(admin).toContain("bg-plain");
     expect(admin).not.toContain("ring-foreground");
     expect(adminCardFooterClassName).toBe("border-t border-line bg-admin-subtle");
     expect(adminCardHoverClassName).toBe("hover:bg-admin-bg");
