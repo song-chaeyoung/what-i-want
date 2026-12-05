@@ -277,7 +277,7 @@ Tailwind는 문서의 옛 클래스 문자열도 유틸로 뽑습니다. [global
 
 | 현재 | 그대로 둔 이유 |
 | --- | --- |
-| 안내 창의 `shadow-[5px_5px_0_var(--ink-deep)]`, `sm:shadow-[7px_7px_0_var(--ink-deep)]` | 한 곳씩인 5px·7px. 색은 `--ink-deep`(`#111827`) |
+| 안내 창의 `shadow-[5px_5px_0_var(--ink-deep)]`, `sm:shadow-[7px_7px_0_var(--ink-deep)]` | 5px는 [관리자 안내 창](../../app/admin/admin-guide-dialog.tsx)과 [확인창](../../components/ui/alert-dialog.tsx) 두 곳, 7px는 관리자 안내 창 한 곳. 색은 `--ink-deep`(`#111827`) |
 | Tailwind 기본 `rounded-md`, `border-2`, `shadow-md` | 기본 스케일 |
 | shadcn `rounded-[min(var(--radius-md),...)]` | 컴포넌트 기본 모서리 상한 |
 | `--toast-*` | `.theme-page` 밖 토스트. 그림자에 `4px 4px 0 #111827`가 있어도 `shadow-pixel-md`로 합치지 않음 |
@@ -315,7 +315,7 @@ Tailwind는 문서의 옛 클래스 문자열도 유틸로 뽑습니다. [global
 
 ## 접두사만 뺀 역할 토큰
 
-값을 직접 갖고 있던 이름은 `pub-`만 뺐습니다. 세 테마 리터럴은 그대로입니다. `--stat-accent`와 `--msg-sub`는 세 테마에 선언되어 있지만 규칙을 읽는 곳이 없습니다. 삭제 여부는 정하지 않아 이름을 바꾼 채 남겨 둡니다.
+값을 직접 갖고 있던 이름은 `pub-`만 뺐습니다. 세 테마 리터럴은 그대로입니다. `--stat-accent`와 `--msg-sub`는 세 테마에 선언만 있고 규칙을 읽는 곳이 없어, 2026-12-05에 지웠습니다.
 
 | 이전 | 현재 | `pixel_y2k` | `mono_bw` | `soft_pastel` |
 | --- | --- | --- | --- | --- |
@@ -324,7 +324,6 @@ Tailwind는 문서의 옛 클래스 문자열도 유틸로 뽑습니다. [global
 | `--pub-header-dots` | `--header-dots` | `radial-gradient(rgba(23, 23, 23, 0.1) 1.4px, transparent 1.4px)` | `none` | `none` |
 | `--pub-header-sub` | `--header-sub` | `#0f766e` | `rgba(255, 255, 255, 0.6)` | `#7fb8ab` |
 | `--pub-label-color` | `--label-color` | `#0f766e` | `#9a9a9a` | `#bd6595` |
-| `--pub-stat-accent` | `--stat-accent` | `#0f766e` | `#fff` | `#7fb8ab` |
 | `--pub-on-point` | `--on-point` | `#fff` | `#fff` | `#fff` |
 | `--pub-divider-color` | `--divider-color` | `#171717` | `#111` | `#f0dfe9` |
 | `--pub-pill-bg` | `--pill-bg` | `#f97316` | `transparent` | `#ffe1ec` |
@@ -337,7 +336,6 @@ Tailwind는 문서의 옛 클래스 문자열도 유틸로 뽑습니다. [global
 | `--pub-field-bg` | `--field-bg` | `#fff` | `#fff` | `#fffafc` |
 | `--pub-bank-bg` | `--bank-bg` | `#ccfbf1` | `#f6f6f6` | `#dff1ec` |
 | `--pub-bank-ink` | `--bank-ink` | `#134e4a` | `#333` | `#3f7a6e` |
-| `--pub-msg-sub` | `--msg-sub` | `#9d174d` | `#6b6b6b` | `#c77ba0` |
 
 2026-11-14에 지운 토큰: `--msg-title`(이전 `--pub-msg-title`). `.pub-msg-title`을 지우면서 `var()`로 읽는 곳이 없어졌습니다.
 
@@ -347,7 +345,7 @@ Tailwind는 문서의 옛 클래스 문자열도 유틸로 뽑습니다. [global
 
 | `pixel_y2k`에서 코어 색과 같음 | 다른 테마 |
 | --- | --- |
-| `--header-sub`, `--label-color`, `--stat-accent`는 `--accent-main`(`#0f766e`)과 같음 | `mono_bw`는 각각 `rgba(255, 255, 255, 0.6)`, `#9a9a9a`, `#fff`. `soft_pastel`의 `--label-color`는 `#bd6595` |
+| `--header-sub`, `--label-color`는 `--accent-main`(`#0f766e`)과 같음 | `mono_bw`는 각각 `rgba(255, 255, 255, 0.6)`, `#9a9a9a`. `soft_pastel`의 `--label-color`는 `#bd6595` |
 | `--pill-bg`는 `--point`와 같음 | `mono_bw`는 `transparent`, `soft_pastel`은 `#ffe1ec` |
 | `--pill-alt-bg`, `--bank-bg`는 `--tint-mint`와 같음 | `mono_bw`는 `#111`, `#f6f6f6`. `soft_pastel`은 둘 다 `#dff1ec`이고 fallback `#fdeef5`와 다름 |
 
@@ -357,7 +355,7 @@ Tailwind는 문서의 옛 클래스 문자열도 유틸로 뽑습니다. [global
 
 ## 확인 방법
 
-[별칭 계약](../../src/lib/design/semantic-token-alias.test.ts)은 `:root` 브랜드 별칭, 세 테마 토큰의 기존 리터럴, 카드의 `--headline: var(--ink)`, 고정 픽셀 그림자와 관리자 사이드바 테마 키, 그리고 `app/`·`components/`·`src/`와 공개 테마 CSS에 `pub-` 접두사 커스텀 속성이 없는지를 봅니다. `--stat-accent`와 `--msg-sub`는 선언만 있는지도 봅니다. 2026-11-14에 지운 `--card-shadow-lg`와 `--msg-title`은 공개 테마 CSS에 선언이 없는지도 봅니다. 이 비교는 브라우저 계산값을 대신하지 않습니다.
+[별칭 계약](../../src/lib/design/semantic-token-alias.test.ts)은 `:root` 브랜드 별칭, 세 테마 토큰의 기존 리터럴, 카드의 `--headline: var(--ink)`, 고정 픽셀 그림자와 관리자 사이드바 테마 키, 그리고 `app/`·`components/`·`src/`와 공개 테마 CSS에 `pub-` 접두사 커스텀 속성이 없는지를 봅니다. 2026-12-05에 지운 `--stat-accent`와 `--msg-sub`, 2026-11-14에 지운 `--card-shadow-lg`와 `--msg-title`은 공개 테마 CSS에 선언이 없는지도 봅니다. 이 비교는 브라우저 계산값을 대신하지 않습니다.
 
 [Tailwind 유틸 계약](../../src/lib/design/tailwind-brand-utility.test.ts)은 `@tailwindcss/postcss` 4.3으로 `app/globals.css`를 dev·production 두 방식으로 컴파일합니다. `.text-purple` 등이 `var(--brand-*)`를 참조하는지, 의미 토큰 유틸이 `var(--headline)`처럼 테마 변수를 그대로 두는지, 생성 CSS에 `pub-` 접두사 커스텀 속성이 없는지를 확인합니다. `text-micro` 등은 `font-size`만 갖고, `text-sm`·`text-base` 기본 스케일은 행간을 유지하는지도 봅니다. `shadow-pixel-*`와 `shadow-header-line`은 예전 임의 유틸과 같은 Tailwind 그림자 래퍼이고, `shadow-md`는 그대로인지도 봅니다. `shadow-xs`의 Chrome 계산 `box-shadow`는 지운 `--shadow-pub`와 같은 `rgba(0, 0, 0, 0.05) 0px 1px 2px 0px`입니다. `--radius-pub`는 사용처가 없어 지웠고, `rounded-md`는 `--radius` `0.625rem`의 0.8배라 `0.375rem`과 다릅니다. `w-admin-sidebar`는 `220px`, `py-admin-sidebar`는 `22px`인지도 봅니다. Chrome이 있으면 그 CSS를 세 테마와 테마 없는 기본 `.theme-page`에 적용해 계산색, 글꼴·글자 크기·굵기·행간·자간, 카드·필·버튼·진행률·필드의 테두리·모서리·그림자, 필·버튼의 여백과 간격, 필·필드·계좌·진행률의 색과 높이를 확인합니다. 2026-11-16 계산 `font-family`는 본문과 모노·파스텔 역할이 Pretendard 스택이고, `pixel_y2k` 역할은 Mona 뒤에 Arial이 붙습니다. 토스트는 14px와 본문 스택 뒤의 Arial 폴백입니다. 카드 제목은 잉크, 헤더 제목과 헤더 지표는 테마 헤드라인, 브랜드 유틸과 상속된 `--brand-purple`은 `#4c1d95`인지 봅니다. 토스트는 테마 리터럴과 브랜드 폴백을 구분합니다.
 

@@ -27,7 +27,6 @@
     --label-transform: none;
     --label-weight: 700;
     --label-color: #0f766e;
-    --stat-accent: #0f766e;
     --on-point: #fff;
     --card-border: 2px solid #171717;
     --divider-color: #171717;
@@ -65,7 +64,6 @@
     --field-bg: #fff;
     --bank-bg: #ccfbf1;
     --bank-ink: #134e4a;
-    --msg-sub: #9d174d;
   }
 
   .theme-page[data-theme="mono_bw"] {
@@ -94,7 +92,6 @@
     --label-transform: uppercase;
     --label-weight: 700;
     --label-color: #9a9a9a;
-    --stat-accent: #fff;
     --on-point: #fff;
     --card-border: 1.5px solid #111;
     --divider-color: #111;
@@ -128,7 +125,6 @@
     --field-bg: #fff;
     --bank-bg: #f6f6f6;
     --bank-ink: #333;
-    --msg-sub: #6b6b6b;
   }
 
   .theme-page[data-theme="soft_pastel"] {
@@ -157,7 +153,6 @@
     --label-transform: none;
     --label-weight: 700;
     --label-color: #bd6595;
-    --stat-accent: #7fb8ab;
     --on-point: #fff;
     --card-border: none;
     --divider-color: #f0dfe9;
@@ -193,7 +188,6 @@
     --field-bg: #fffafc;
     --bank-bg: #dff1ec;
     --bank-ink: #3f7a6e;
-    --msg-sub: #c77ba0;
   }
 
   /* 토스트는 .theme-page 바깥(루트 Toaster)에 렌더링되므로 body:has()로 테마 변수를 전달 */
