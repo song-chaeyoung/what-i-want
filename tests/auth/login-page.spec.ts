@@ -1,0 +1,61 @@
+import { test, expect } from "../fixtures/admin";
+
+// Google·Kakao 버튼은 외부 OAuth로 넘어가므로 누르지 않는다.
+test.describe("Login Page", () => {
+  test("renders social sign-in for signed-out visitors", async ({ page }) => {
+    await page.goto("/login");
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "로그인" }),
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText("만 14세 이상만 가입할 수 있어요.")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Google로 계속하기" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Kakao로 계속하기" }),
+    ).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex, nofollow",
+    );
+  });
+
+  test("shows only known notices", async ({ page }) => {
+    const underageNotice =
+      "만 14세 미만은 가입할 수 없어 로그인 정보를 삭제했어요. 생일 연도를 잘못 고르셨다면 다시 로그인해주세요.";
+
+    const noticeAlert = page.locator('[data-slot="alert"]');
+
+    await page.goto("/login?notice=under_minimum_age");
+    await expect(page.getByText(underageNotice)).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(noticeAlert).toHaveCount(1);
+
+    // 상속 속성 이름을 넣어도 안내 상자가 생기지 않아야 한다(Object.hasOwn 가드).
+    await page.goto("/login?notice=constructor");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "로그인" }),
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(noticeAlert).toHaveCount(0);
+  });
+
+  test("sends signed-in users to admin or onboarding", async ({
+    page,
+    seedAdmin,
+    signIn,
+    context,
+  }) => {
+    const onboarded = await seedAdmin();
+    await signIn(onboarded);
+    await page.goto("/login");
+    await expect(page).toHaveURL(/\/admin$/, { timeout: 30_000 });
+
+    await context.clearCookies();
+    const pending = await seedAdmin({ onboarded: false });
+    await signIn(pending);
+    await page.goto("/login");
+    await expect(page).toHaveURL(/\/onboarding$/, { timeout: 30_000 });
+  });
+});
