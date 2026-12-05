@@ -72,7 +72,7 @@ details > summary
 | 진행 중 `open` | `bg-success-tint` | `text-success-ink` | `bg-success` |
 | 완료 `fulfilled`·100% `open` | `bg-info-tint` | `text-info-ink` | `bg-info` |
 | 잠시 멈춤 `paused` | `bg-warn-tint` | `text-warn-ink` | `bg-point` |
-| 숨김 `hidden` | `bg-muted-tint` | `text-zinc-600` | `bg-zinc-400` |
+| 숨김 `hidden` | `bg-muted-tint` | `text-ink-subtle` | `bg-ink-placeholder` |
 
 ## 작업 시 유지할 규칙
 
@@ -94,7 +94,7 @@ details > summary
 | 공개 카드 이름 줄 수 제한 없음. 375px에서 10줄 이상 가능(`wishlist-mono_bw-375-mixed.png`), 관리자는 한 줄 말줄임 | ❌ P4 적용 안 함(2026-11-04 채영 결정, 현행 유지). 원안: P4. 375px 3줄, `lg` 2줄 말줄임과 전체 이름 `title` |
 | 이미지 없음 표시가 공개 "GIFT" 일러스트와 관리자 "선물" 텍스트로 다름 | ✅ P5 구현 완료(2026-11-21). 관리자 썸네일도 "GIFT". 근거: [wishes/page.tsx](../../../app/admin/wishes/page.tsx) `WishThumbnail` 395행 |
 | 진행 바가 공개 `.theme-progress`, 관리자 `h-1.5 teal`, 홈 예시까지 세 가지 | ✅ P6 적용(2026-11-17). 진행 바는 `components/ui/progress.tsx` 하나로, `theme`·`pixel`·`admin` 변형. 관리자 배경은 `--track` |
-| 숨김 배지의 글자·점만 zinc. 나머지 배지 색은 상태 토큰 | ✅ P7 적용(2026-11-14). 면·글자·점은 `success`·`info`·`warn`·`point`·`muted-tint`. 숨김 글자·점은 `zinc-600`·`zinc-400` 유지 |
+| 숨김 배지의 글자·점만 zinc. 나머지 배지 색은 상태 토큰 | ✅ P7 적용(2026-11-14). 면·글자·점은 `success`·`info`·`warn`·`point`·`muted-tint`. 숨김 글자·점은 `zinc-600`·`zinc-400` 값 그대로 `ink-subtle`·`ink-placeholder` 토큰(2026-12-05) |
 | 완료 카드에도 "선물 링크 보기" 표시 | ✅ 유지(2026-11-04 채영 결정) |
 | 관리자 "완료" 탭에서 연 100% `open` 선물의 수정 폼 상태 선택지가 "마음 모으는 중" | 별도 제안 없음. 저장해도 `open` 그대로이며 표시는 계속 "완료" (2026-11-30 현행 유지 결정) |
 

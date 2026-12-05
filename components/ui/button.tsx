@@ -17,25 +17,25 @@ const buttonVariants = cva(
         secondary: `${shadcnButtonClassName} bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground`,
         ghost: `${shadcnButtonClassName} hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50`,
         destructive: `${shadcnButtonClassName} bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40`,
-        link: "h-9 bg-transparent text-sm font-semibold text-zinc-500 underline-offset-4 whitespace-normal hover:text-ink hover:underline",
-        cta: "min-h-12 max-w-full rounded-md border-2 border-line-strong bg-ink-deep px-5 py-3 text-center text-sm font-black whitespace-normal text-white transition-colors hover:bg-accent-main",
+        link: "h-9 bg-transparent text-sm font-semibold text-ink-hint underline-offset-4 whitespace-normal hover:text-ink hover:underline",
+        cta: "min-h-12 max-w-full rounded-md border-2 border-line-strong bg-ink-deep px-5 py-3 text-center text-sm font-black whitespace-normal text-on-dark transition-colors hover:bg-accent-main",
         theme: "theme-btn disabled:pointer-events-auto",
         "theme-primary": "theme-btn theme-btn-primary disabled:pointer-events-auto",
         "theme-accent": "theme-btn theme-btn-accent disabled:pointer-events-auto",
         admin:
-          "h-9 rounded-md border border-ink bg-ink px-3.5 text-sm font-semibold whitespace-normal text-white transition-colors hover:bg-black",
+          "h-9 rounded-md border border-ink bg-ink px-3.5 text-sm font-semibold whitespace-normal text-on-dark transition-colors hover:bg-ink-hover",
         "admin-outline":
-          "h-9 rounded-md border border-line bg-white px-3 text-sm font-semibold whitespace-normal text-zinc-800 transition-colors hover:bg-zinc-100",
+          "h-9 rounded-md border border-line bg-plain px-3 text-sm font-semibold whitespace-normal text-ink-body transition-colors hover:bg-hover-tint",
         danger:
-          "h-9 rounded-md border border-danger bg-white px-3 text-sm font-semibold whitespace-normal text-danger transition-colors hover:bg-danger-tint",
+          "h-9 rounded-md border border-danger bg-plain px-3 text-sm font-semibold whitespace-normal text-danger transition-colors hover:bg-danger-tint",
         "danger-solid":
-          "h-9 rounded-md border border-danger bg-danger px-3.5 text-sm font-semibold whitespace-normal text-white transition-colors hover:bg-danger-strong",
+          "h-9 rounded-md border border-danger bg-danger px-3.5 text-sm font-semibold whitespace-normal text-on-dark transition-colors hover:bg-danger-strong",
         subtle:
-          "h-8 rounded-md border border-line bg-white px-3 text-xs font-semibold whitespace-normal text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-700",
+          "h-8 rounded-md border border-line bg-plain px-3 text-xs font-semibold whitespace-normal text-ink-hint transition-colors hover:bg-hover-tint hover:text-ink-mid",
         kakao:
           "h-12 rounded-md border-2 border-line-strong bg-kakao px-4 text-sm font-black whitespace-normal text-ink transition-colors hover:bg-kakao-hover",
         google:
-          "h-12 rounded-md border-2 border-line-strong bg-white px-4 text-sm font-black whitespace-normal text-ink transition-colors hover:bg-zinc-100",
+          "h-12 rounded-md border-2 border-line-strong bg-plain px-4 text-sm font-black whitespace-normal text-ink transition-colors hover:bg-hover-tint",
       },
       size: {
         default:

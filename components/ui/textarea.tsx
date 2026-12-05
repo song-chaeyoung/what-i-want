@@ -11,9 +11,9 @@ const textareaVariants = cva("", {
     variant: {
       default: shadcnTextareaClassName,
       admin:
-        "w-full resize-none rounded-md border border-line bg-white px-3 py-2 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400",
+        "w-full resize-none rounded-md border border-line bg-plain px-3 py-2 text-sm text-ink-body outline-none placeholder:text-ink-placeholder focus:border-line-focus",
       onboarding:
-        "w-full resize-none rounded-md border border-line px-3 py-2 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400",
+        "w-full resize-none rounded-md border border-line px-3 py-2 text-sm text-ink-body outline-none placeholder:text-ink-placeholder focus:border-line-focus",
       theme: "theme-field w-full resize-none px-3 py-2 text-sm font-bold",
     },
   },

@@ -426,6 +426,141 @@ describe("compiled Tailwind brand utilities", () => {
   );
 });
 
+/**
+ * 토큰 이름 정리 1단계. Tailwind 기본 색 유틸을 새 이름으로 바꿔도 계산 색이 같아야 한다.
+ * 옛 클래스 문자열은 이 파일에 남아 있어 컴파일러가 계속 만든다.
+ * 새 변수는 :root 에만 있고 @theme inline 다리가 그 변수를 직접 가리킨다.
+ */
+const tokenNameStep1Pairs = [
+  ["bg-white", "bg-plain", "backgroundColor", "base"],
+  ["bg-white/70", "bg-plain/70", "backgroundColor", "base"],
+  ["text-white", "text-on-dark", "color", "base"],
+  ["bg-black/10", "bg-scrim/10", "backgroundColor", "base"],
+  ["bg-black/45", "bg-scrim/45", "backgroundColor", "base"],
+  ["bg-black/50", "bg-scrim/50", "backgroundColor", "base"],
+  ["hover:bg-black", "hover:bg-ink-hover", "backgroundColor", "hover"],
+  ["text-zinc-800", "text-ink-body", "color", "base"],
+  ["hover:text-zinc-700", "hover:text-ink-mid", "color", "hover"],
+  ["text-zinc-600", "text-ink-subtle", "color", "base"],
+  ["text-zinc-500", "text-ink-hint", "color", "base"],
+  ["bg-zinc-400", "bg-ink-placeholder", "backgroundColor", "base"],
+  ["placeholder:text-zinc-400", "placeholder:text-ink-placeholder", "color", "placeholder"],
+  ["focus:border-zinc-400", "focus:border-line-focus", "borderTopColor", "focus"],
+  ["hover:bg-zinc-100", "hover:bg-hover-tint", "backgroundColor", "hover"],
+] as const;
+
+const tokenNameStep1Tokens = {
+  "--plain": "#fff",
+  "--on-dark": "#fff",
+  "--scrim": "#000",
+  "--ink-hover": "#000",
+  "--ink-body": "oklch(27.4% 0.006 286.033)",
+  "--ink-mid": "oklch(37% 0.013 285.805)",
+  "--ink-subtle": "oklch(44.2% 0.017 285.786)",
+  "--ink-hint": "oklch(55.2% 0.016 285.938)",
+  "--ink-placeholder": "oklch(70.5% 0.015 286.067)",
+  "--line-focus": "oklch(70.5% 0.015 286.067)",
+  "--hover-tint": "oklch(96.7% 0.001 286.375)",
+} as const;
+
+describe("token name step 1", () => {
+  const globals = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
+  const themes = readFileSync(join(process.cwd(), "app/public-themes.css"), "utf8");
+  const tailwindTheme = readFileSync(requireFromTailwind.resolve("tailwindcss/theme.css"), "utf8");
+
+  test("declares the new variables only in :root with Tailwind default values", () => {
+    const rootBlock = /:root \{([\s\S]*?)\n\}/.exec(globals)![1];
+    const themeBlock = /@theme inline \{([\s\S]*?)\n\}/.exec(globals)![1];
+
+    for (const [name, value] of Object.entries(tokenNameStep1Tokens)) {
+      expect(rootBlock, name).toContain(`${name}: ${value};`);
+      expect(themeBlock, name).toContain(`--color-${name.slice(2)}: var(${name});`);
+      expect(themes, name).not.toMatch(new RegExp(`${escapeRegExp(name)}\\s*:`));
+    }
+
+    for (const [name, value] of [
+      ["--color-zinc-100", "oklch(96.7% 0.001 286.375)"],
+      ["--color-zinc-400", "oklch(70.5% 0.015 286.067)"],
+      ["--color-zinc-500", "oklch(55.2% 0.016 285.938)"],
+      ["--color-zinc-600", "oklch(44.2% 0.017 285.786)"],
+      ["--color-zinc-700", "oklch(37% 0.013 285.805)"],
+      ["--color-zinc-800", "oklch(27.4% 0.006 286.033)"],
+      ["--color-black", "#000"],
+      ["--color-white", "#fff"],
+    ] as const) {
+      expect(tailwindTheme, name).toContain(`${name}: ${value};`);
+    }
+  });
+
+  test.skipIf(!chromePath)(
+    "keeps computed colors of the renamed utilities identical in dev and production output",
+    async () => {
+      const { chromium } = await import("@playwright/test");
+      const browser = await chromium.launch({
+        executablePath: chromePath,
+        args: ["--no-sandbox", "--disable-gpu"],
+      });
+      const devCss = await compileGlobals(false);
+      const prodCss = await compileGlobals(true);
+
+      try {
+        const page = await browser.newPage();
+
+        for (const [label, css] of [
+          ["dev", devCss],
+          ["prod", prodCss],
+        ] as const) {
+          const markup = tokenNameStep1Pairs
+            .flatMap(([legacy, next, , state], index) =>
+              [legacy, next].map((className, side) => {
+                const tag = state === "placeholder" ? "input" : "button";
+                const placeholder = state === "placeholder" ? ' placeholder="x"' : "";
+                return `<${tag} class="${className} border" style="display:block;width:80px;height:30px"${placeholder} data-pair="${index}" data-side="${side}"></${tag}>`;
+              }),
+            )
+            .join("");
+          const file = join(mkdtempSync(join(tmpdir(), "token-step1-")), "index.html");
+          writeFileSync(
+            file,
+            `<!doctype html><html><head><style>${css}</style></head><body>${markup}</body></html>`,
+          );
+          await page.goto(`file://${file}`);
+
+          for (const [index, [legacy, next, property, state]] of tokenNameStep1Pairs.entries()) {
+            const read = async (side: number) => {
+              const locator = page.locator(`[data-pair="${index}"][data-side="${side}"]`);
+
+              if (state === "hover") {
+                await locator.hover();
+              } else if (state === "focus") {
+                await locator.focus();
+              } else {
+                await page.mouse.move(0, 0);
+              }
+
+              return locator.evaluate(
+                (element, [prop, pseudo]) => {
+                  const style = getComputedStyle(element, pseudo || null);
+                  return (style as unknown as Record<string, string>)[prop];
+                },
+                [property, state === "placeholder" ? "::placeholder" : ""] as const,
+              );
+            };
+            const before = await read(0);
+            const after = await read(1);
+
+            expect(after, `${label} ${legacy} -> ${next}`).toBe(before);
+            expect(after, `${label} ${next} is not transparent`).not.toBe("rgba(0, 0, 0, 0)");
+          }
+        }
+      } finally {
+        await browser.close();
+      }
+    },
+    60000,
+  );
+});
+
 const previousInputClasses = {
   admin:
     "h-10 w-full rounded-md border border-line bg-white px-3 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400",
@@ -435,6 +570,19 @@ const previousInputClasses = {
     "h-11 w-full rounded-md border border-line px-3 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400",
   onboardingTextarea:
     "w-full resize-none rounded-md border border-line px-3 py-2 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400",
+  theme: "theme-field h-10 w-full px-3 text-sm font-bold",
+  themeTextarea: "theme-field w-full resize-none px-3 py-2 text-sm font-bold",
+} as const;
+
+const nextInputClasses = {
+  admin:
+    "h-10 w-full rounded-md border border-line bg-plain px-3 text-sm text-ink-body outline-none placeholder:text-ink-placeholder focus:border-line-focus",
+  adminTextarea:
+    "w-full resize-none rounded-md border border-line bg-plain px-3 py-2 text-sm text-ink-body outline-none placeholder:text-ink-placeholder focus:border-line-focus",
+  onboarding:
+    "h-11 w-full rounded-md border border-line px-3 text-sm text-ink-body outline-none placeholder:text-ink-placeholder focus:border-line-focus",
+  onboardingTextarea:
+    "w-full resize-none rounded-md border border-line px-3 py-2 text-sm text-ink-body outline-none placeholder:text-ink-placeholder focus:border-line-focus",
   theme: "theme-field h-10 w-full px-3 text-sm font-bold",
   themeTextarea: "theme-field w-full resize-none px-3 py-2 text-sm font-bold",
 } as const;
@@ -539,14 +687,14 @@ function inputProbeMarkup() {
   const themeTextarea = renderedControlClass("theme", "textarea");
   const adminSelect = inputVariants({ variant: "admin" });
 
-  expect(admin).toBe(previousInputClasses.admin);
-  expect(adminTextarea).toBe(previousInputClasses.adminTextarea);
-  expect(onboarding).toBe(previousInputClasses.onboarding);
-  expect(onboardingTextarea).toBe(previousInputClasses.onboardingTextarea);
-  expect(theme).toBe(previousInputClasses.theme);
-  expect(themeTextarea).toBe(previousInputClasses.themeTextarea);
-  expect(adminSelect).toBe(previousInputClasses.admin);
-  expect(textareaVariants({ variant: "admin" })).toBe(previousInputClasses.adminTextarea);
+  expect(admin).toBe(nextInputClasses.admin);
+  expect(adminTextarea).toBe(nextInputClasses.adminTextarea);
+  expect(onboarding).toBe(nextInputClasses.onboarding);
+  expect(onboardingTextarea).toBe(nextInputClasses.onboardingTextarea);
+  expect(theme).toBe(nextInputClasses.theme);
+  expect(themeTextarea).toBe(nextInputClasses.themeTextarea);
+  expect(adminSelect).toBe(nextInputClasses.admin);
+  expect(textareaVariants({ variant: "admin" })).toBe(nextInputClasses.adminTextarea);
 
   const surfaces = [
     ["addon", "bg-addon-bg"],

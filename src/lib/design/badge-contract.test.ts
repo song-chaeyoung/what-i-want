@@ -73,18 +73,18 @@ describe("badge and notice contract", () => {
     expect(badgeVariants({ variant: "status", tone: "fulfilled" })).toContain("bg-info-tint");
     expect(badgeVariants({ variant: "status", tone: "fulfilled" })).toContain("text-info-ink");
     expect(badgeVariants({ variant: "status", tone: "hidden" })).toContain("bg-muted-tint");
-    expect(badgeVariants({ variant: "status", tone: "hidden" })).toContain("text-zinc-600");
+    expect(badgeVariants({ variant: "status", tone: "hidden" })).toContain("text-ink-subtle");
 
     expect(badgeVariants({ variant: "status-dot", tone: "open" })).toContain("bg-success");
     expect(badgeVariants({ variant: "status-dot", tone: "paused" })).toContain("bg-point");
     expect(badgeVariants({ variant: "status-dot", tone: "fulfilled" })).toContain("bg-info");
-    expect(badgeVariants({ variant: "status-dot", tone: "hidden" })).toContain("bg-zinc-400");
+    expect(badgeVariants({ variant: "status-dot", tone: "hidden" })).toContain("bg-ink-placeholder");
     expect(badgeVariants({ variant: "status-dot", tone: "open" })).not.toContain("h-6");
 
     const count = badgeVariants({ variant: "count" });
     expect(count).toContain("h-4.5");
     expect(count).toContain("bg-point");
-    expect(count).toContain("text-white");
+    expect(count).toContain("text-on-dark");
     expect(count).not.toContain("rounded-4xl");
   });
 

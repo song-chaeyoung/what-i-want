@@ -11,9 +11,9 @@ const inputVariants = cva("", {
     variant: {
       default: shadcnInputClassName,
       admin:
-        "h-10 w-full rounded-md border border-line bg-white px-3 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400",
+        "h-10 w-full rounded-md border border-line bg-plain px-3 text-sm text-ink-body outline-none placeholder:text-ink-placeholder focus:border-line-focus",
       onboarding:
-        "h-11 w-full rounded-md border border-line px-3 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-zinc-400",
+        "h-11 w-full rounded-md border border-line px-3 text-sm text-ink-body outline-none placeholder:text-ink-placeholder focus:border-line-focus",
       theme: "theme-field h-10 w-full px-3 text-sm font-bold",
     },
   },

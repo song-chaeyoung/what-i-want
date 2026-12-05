@@ -23,12 +23,12 @@
 
 ## 모양
 
-- 배경: `fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px]` (관리자 안내와 같습니다)
+- 배경: `fixed inset-0 z-40 bg-scrim/45 backdrop-blur-[2px]` (관리자 안내와 같습니다)
 - 상자: `w-[calc(100%-32px)] max-w-[400px] rounded-md border-2 border-ink bg-paper p-5 shadow-[5px_5px_0_var(--ink-deep)] sm:p-6`
 - 제목: `text-lg font-black break-keep text-ink`
-- 설명: `mt-2 text-sm font-medium leading-6 break-keep text-zinc-600`
+- 설명: `mt-2 text-sm font-medium leading-6 break-keep text-ink-subtle`
 - 버튼 줄: `mt-5 flex gap-2 sm:justify-end`. 모바일에서는 두 버튼이 `flex-1 h-11`로 반씩 차지하고, `sm` 이상에서는 내용 너비 `h-9`입니다.
-- 위험 확인 버튼: Button 변형 `danger-solid`. `h-9 rounded-md border border-danger bg-danger px-3.5 text-sm font-semibold whitespace-normal text-white transition-colors hover:bg-danger-strong`. 호버 면은 `--danger-strong`(`#991b1b`)입니다.
+- 위험 확인 버튼: Button 변형 `danger-solid`. `h-9 rounded-md border border-danger bg-danger px-3.5 text-sm font-semibold whitespace-normal text-on-dark transition-colors hover:bg-danger-strong`. 호버 면은 `--danger-strong`(`#991b1b`)입니다.
 
 ## 동작
 
