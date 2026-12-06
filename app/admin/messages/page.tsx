@@ -98,14 +98,14 @@ export default async function AdminMessagesPage({
       ) : hiddenView ? (
         <Card variant="admin" className="p-4">
           <p className="text-sm font-semibold">숨긴 메시지가 없습니다.</p>
-          <p className="mt-2 text-sm leading-6 text-zinc-600">
+          <p className="mt-2 text-sm leading-6 text-ink-subtle">
             받은 메시지에서 숨긴 메시지가 여기에 표시됩니다.
           </p>
         </Card>
       ) : (
         <Card variant="admin" className="p-4">
           <p className="text-sm font-semibold">아직 메시지가 없습니다.</p>
-          <p className="mt-2 text-sm leading-6 text-zinc-600">
+          <p className="mt-2 text-sm leading-6 text-ink-subtle">
             공개 페이지에서 친구가 마음을 보내면 여기에 표시됩니다.
           </p>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -137,7 +137,7 @@ function MessageFilterTab({
       className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 py-2.5 text-tab font-semibold transition-colors ${
         active
           ? "border-ink text-ink"
-          : "border-transparent text-zinc-500 hover:border-zinc-300 hover:text-zinc-800"
+          : "border-transparent text-ink-hint hover:border-line-hover hover:text-ink-body"
       }`}
     >
       {label}
@@ -159,14 +159,14 @@ function MessageRow({
           <span className="rounded-full bg-warn-tint px-2 py-0.5 text-xs font-semibold text-warn-ink">
             {message.wishTitle ?? "선물 없음"}
           </span>
-          <span className="text-xs font-semibold text-zinc-500">
+          <span className="text-xs font-semibold text-ink-hint">
             {formatKstDateTime(message.createdAt)}
           </span>
         </div>
         <h3 className="mt-2 text-sm font-bold tracking-normal text-ink">
           {message.senderName ?? "익명"}
         </h3>
-        <p className="mt-1 whitespace-pre-wrap wrap-break-word text-sm leading-6 text-zinc-600">
+        <p className="mt-1 whitespace-pre-wrap wrap-break-word text-sm leading-6 text-ink-subtle">
           {message.body}
         </p>
       </div>

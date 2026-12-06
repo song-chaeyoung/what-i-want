@@ -162,7 +162,7 @@ describe("button variant contract", () => {
     expect(read("app/login/page.tsx")).not.toContain("bg-white");
     expect(read("app/login/page.tsx")).not.toContain('variant="social"');
     expect(read("app/admin/wishes/link-autofill-button.tsx")).toContain("h-10");
-    expect(read("app/admin/wishes/link-autofill-button.tsx")).toContain("text-zinc-700");
+    expect(read("app/admin/wishes/link-autofill-button.tsx")).toContain("text-ink-mid");
     expect(read("app/admin/admin-ui.tsx")).not.toContain("ButtonClassName");
   });
 });

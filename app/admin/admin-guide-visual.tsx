@@ -30,13 +30,13 @@ export function AdminGuideVisual({
 function GiftFormVisual() {
   return (
     <div className="grid h-full content-center gap-3 bg-blush p-4 sm:p-7">
-      <div className="rounded-md border-2 border-ink bg-white p-3 shadow-pixel-sm">
-        <p className="text-micro font-bold text-zinc-500">상품 링크</p>
+      <div className="rounded-md border-2 border-ink bg-plain p-3 shadow-pixel-sm">
+        <p className="text-micro font-bold text-ink-hint">상품 링크</p>
         <div className="mt-2 flex items-center gap-2">
-          <div className="min-w-0 flex-1 truncate rounded border border-line bg-mock-field-bg px-2.5 py-2 text-caption font-semibold text-zinc-500">
+          <div className="min-w-0 flex-1 truncate rounded border border-line bg-mock-field-bg px-2.5 py-2 text-caption font-semibold text-ink-hint">
             https://shop.example/gift
           </div>
-          <div className="shrink-0 rounded border border-ink bg-yellow-200 px-2.5 py-2 text-micro font-black text-ink">
+          <div className="shrink-0 rounded border border-ink bg-mock-action-bg px-2.5 py-2 text-micro font-black text-ink">
             정보 불러오기
           </div>
         </div>
@@ -83,7 +83,7 @@ function PublicPreviewVisual({ themeId }: { themeId: PublicThemeId }) {
           </div>
           <p className="text-xs font-black text-(--accent-main)">33%</p>
         </div>
-        <div className="mt-2.5 h-3 overflow-hidden rounded-sm border border-(--divider-color) bg-white sm:mt-3">
+        <div className="mt-2.5 h-3 overflow-hidden rounded-sm border border-(--divider-color) bg-plain sm:mt-3">
           <div className="h-full w-1/3 bg-(--progress-fill)" />
         </div>
       </Card>
@@ -94,9 +94,9 @@ function PublicPreviewVisual({ themeId }: { themeId: PublicThemeId }) {
 function ShareVisual({ wishlistSlug }: { wishlistSlug: string }) {
   return (
     <div className="grid h-full content-center gap-3 bg-yellow p-4 sm:p-7">
-      <div className="flex min-w-0 items-center gap-2 rounded-md border-2 border-ink bg-white p-3 shadow-pixel-sm">
+      <div className="flex min-w-0 items-center gap-2 rounded-md border-2 border-ink bg-plain p-3 shadow-pixel-sm">
         <Link2 className="size-4 shrink-0 text-purple" />
-        <p className="min-w-0 flex-1 truncate text-xs font-bold text-zinc-600">
+        <p className="min-w-0 flex-1 truncate text-xs font-bold text-ink-subtle">
           /wishlist/{wishlistSlug}
         </p>
         <div className="flex shrink-0 items-center gap-1 rounded border border-ink bg-mint px-2.5 py-2 text-micro font-black text-teal">
@@ -105,12 +105,12 @@ function ShareVisual({ wishlistSlug }: { wishlistSlug: string }) {
         </div>
       </div>
       <div className="ml-auto flex w-[85%] items-start gap-3 rounded-md border-2 border-ink bg-blush p-3 shadow-pixel-sm">
-        <div className="grid size-9 shrink-0 place-items-center rounded border border-ink bg-white">
-          <Heart className="size-4 fill-rose-400 text-rose-500" />
+        <div className="grid size-9 shrink-0 place-items-center rounded border border-ink bg-plain">
+          <Heart className="size-4 fill-heart-fill text-heart-line" />
         </div>
         <div>
           <p className="text-xs font-black text-ink">새로운 마음이 도착했어요</p>
-          <p className="mt-1 text-caption font-semibold text-zinc-600">
+          <p className="mt-1 text-caption font-semibold text-ink-subtle">
             생일 진심으로 축하해!
           </p>
         </div>

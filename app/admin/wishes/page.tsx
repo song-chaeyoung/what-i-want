@@ -108,12 +108,12 @@ export default async function AdminWishesPage({
             href="/admin/wishes"
             className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 py-2.5 text-tab font-semibold transition-colors ${
               selectedStatus
-                ? "border-transparent text-zinc-500 hover:border-zinc-300 hover:text-zinc-800"
+                ? "border-transparent text-ink-hint hover:border-line-hover hover:text-ink-body"
                 : "border-ink text-ink"
             }`}
           >
             전체
-            <span className="text-xs font-medium text-zinc-400">
+            <span className="text-xs font-medium text-ink-quiet">
               {result.items.length}
             </span>
           </Link>
@@ -124,11 +124,11 @@ export default async function AdminWishesPage({
               className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 py-2.5 text-tab font-semibold transition-colors ${
                 selectedStatus === status
                   ? "border-ink text-ink"
-                  : "border-transparent text-zinc-500 hover:border-zinc-300 hover:text-zinc-800"
+                  : "border-transparent text-ink-hint hover:border-line-hover hover:text-ink-body"
               }`}
             >
               {getWishStatusLabel(status)}
-              <span className="text-xs font-medium text-zinc-400">
+              <span className="text-xs font-medium text-ink-quiet">
                 {statusCounts[status]}
               </span>
             </Link>
@@ -146,7 +146,7 @@ export default async function AdminWishesPage({
               <Plus aria-hidden="true" className="size-4" />
               선물 추가
             </span>
-            <span className="text-xs font-semibold text-zinc-500">
+            <span className="text-xs font-semibold text-ink-hint">
               <span className="group-open:hidden">펼치기</span>
               <span className="hidden group-open:inline">접기</span>
             </span>
@@ -234,7 +234,7 @@ export default async function AdminWishesPage({
         ) : (
           <Card variant="admin" className="p-4">
             <p className="text-sm font-semibold text-ink">{emptyStateMessage}</p>
-            <p className="mt-2 text-sm leading-6 text-zinc-600">
+            <p className="mt-2 text-sm leading-6 text-ink-subtle">
               {selectedStatus
                 ? "다른 상태 탭으로 전환하거나 전체 목록에서 선물을 확인해주세요."
                 : "위의 선물 추가 패널에서 첫 선물을 등록해주세요."}
@@ -268,7 +268,7 @@ function WishItemEditor({ item }: { item: WishItemRecord }) {
                 {getWishStatusLabel(item.status, progress)}
               </Badge>
             </div>
-            <p className="mt-1 text-xs text-zinc-600">
+            <p className="mt-1 text-xs text-ink-subtle">
               {formatCurrency(item.fundedAmount)} /{" "}
               {item.targetAmount ? formatCurrency(item.targetAmount) : "목표 금액 없음"}
             </p>

@@ -180,7 +180,7 @@ export function AdminGuideDialog({
       }}
     >
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px]" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-scrim/45 backdrop-blur-[2px]" />
         <DialogPrimitive.Content
           className="fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-16px)] w-[calc(100%-16px)] max-w-[760px] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-md border-2 border-ink bg-paper p-4 shadow-[5px_5px_0_var(--ink-deep)] outline-none sm:gap-5 sm:p-7 sm:shadow-[7px_7px_0_var(--ink-deep)]"
           onPointerDownOutside={(event) => event.preventDefault()}
@@ -205,7 +205,7 @@ export function AdminGuideDialog({
               onClick={() => completeGuide("dismiss")}
               variant="admin-outline"
               size="icon-admin"
-              className="absolute top-4 right-4 px-0 text-zinc-600 sm:top-6 sm:right-6"
+              className="absolute top-4 right-4 px-0 text-ink-subtle sm:top-6 sm:right-6"
             >
               <X aria-hidden="true" className="size-4" />
             </Button>
@@ -238,7 +238,7 @@ export function AdminGuideDialog({
                 <h2 className="text-lg font-black break-keep text-ink sm:text-xl">
                   {currentStep.title}
                 </h2>
-                <DialogPrimitive.Description className="mt-2 text-sm font-medium leading-6 break-keep text-zinc-600">
+                <DialogPrimitive.Description className="mt-2 text-sm font-medium leading-6 break-keep text-ink-subtle">
                   {currentStep.description}
                 </DialogPrimitive.Description>
               </div>
@@ -253,7 +253,7 @@ export function AdminGuideDialog({
               <span
                 key={guideStep.progress}
                 className={`h-2.5 rounded-full transition-[width,background-color] motion-reduce:transition-none ${
-                  index === step ? "w-7 bg-purple" : "w-2.5 bg-zinc-300"
+                  index === step ? "w-7 bg-purple" : "w-2.5 bg-dot-idle"
                 }`}
               />
             ))}

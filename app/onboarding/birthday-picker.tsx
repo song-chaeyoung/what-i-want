@@ -102,22 +102,22 @@ export function BirthdayPicker({
             variant="outline"
             size="lg"
             className={cn(
-              "h-11 w-full justify-between rounded-md border border-line bg-white px-3 text-sm text-ink hover:bg-zinc-50",
-              !selected && "text-zinc-500",
+              "h-11 w-full justify-between rounded-md border border-line bg-plain px-3 text-sm text-ink hover:bg-hover-faint",
+              !selected && "text-ink-hint",
             )}
           >
             <span className="truncate">
               {selected ? format(selected, "yyyy-MM-dd") : "생일을 선택하세요"}
             </span>
             <CalendarIcon
-              className="ml-2 size-4 text-zinc-500"
+              className="ml-2 size-4 text-ink-hint"
               aria-hidden="true"
             />
           </Button>
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          className="w-auto rounded-md border border-line bg-white p-3 shadow-xs"
+          className="w-auto rounded-md border border-line bg-plain p-3 shadow-xs"
           onOpenAutoFocus={(event) => {
             if (!focusYearRef.current) {
               return;
@@ -146,24 +146,24 @@ export function BirthdayPicker({
             endMonth={kstToday}
             // 미래 날짜는 생일이 아니므로 고를 수 없게 한다(서버도 invalid_birthday로 거절).
             disabled={{ after: kstToday }}
-            className="bg-white text-ink"
+            className="bg-plain text-ink"
             classNames={{
               caption_label: "text-sm font-semibold text-ink",
               dropdowns:
                 "flex h-8 items-center justify-center gap-2 text-sm font-medium text-ink",
-              dropdown: "absolute inset-0 bg-white opacity-0",
+              dropdown: "absolute inset-0 bg-plain opacity-0",
               button_previous:
-                "size-8 rounded-md text-zinc-600 hover:bg-zinc-100",
+                "size-8 rounded-md text-ink-subtle hover:bg-hover-tint",
               button_next:
-                "size-8 rounded-md text-zinc-600 hover:bg-zinc-100",
-              weekday: "flex-1 text-xs font-medium text-zinc-500",
+                "size-8 rounded-md text-ink-subtle hover:bg-hover-tint",
+              weekday: "flex-1 text-xs font-medium text-ink-hint",
               day: "relative aspect-square h-full w-full p-0 text-center",
               day_button:
-                "rounded-md text-sm text-ink hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-300 data-[selected-single=true]:bg-ink data-[selected-single=true]:text-white",
-              today: "rounded-md bg-zinc-100 text-ink",
-              selected: "rounded-md bg-ink text-white",
-              outside: "text-zinc-400",
-              disabled: "text-zinc-300 opacity-50",
+                "rounded-md text-sm text-ink hover:bg-hover-tint focus-visible:ring-2 focus-visible:ring-focus-ring data-[selected-single=true]:bg-ink data-[selected-single=true]:text-on-dark",
+              today: "rounded-md bg-today-bg text-ink",
+              selected: "rounded-md bg-ink text-on-dark",
+              outside: "text-ink-quiet",
+              disabled: "text-ink-disabled opacity-50",
             }}
           />
         </PopoverContent>
@@ -196,7 +196,7 @@ export function BirthdayPicker({
           type="button"
           variant="ghost"
           size="sm"
-          className="px-0 text-zinc-600 hover:text-ink"
+          className="px-0 text-ink-subtle hover:text-ink"
           onClick={() => setSelected(undefined)}
         >
           선택 해제
