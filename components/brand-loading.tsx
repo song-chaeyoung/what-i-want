@@ -1,6 +1,6 @@
 import { BRAND_NAME } from "@/src/lib/design/copy";
 
-export default function RootLoading() {
+export function BrandLoading() {
   return (
     <main className="pixel-dot-bg grid min-h-dvh place-items-center px-5">
       <div className="flex flex-col items-center gap-2">

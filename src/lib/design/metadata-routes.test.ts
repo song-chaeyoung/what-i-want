@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import robots from "../../../app/robots";
 import sitemap from "../../../app/sitemap";
@@ -63,5 +65,17 @@ describe("metadata routes", () => {
       "https://iwantbirthdaygift.com/sitemap.xml",
     );
     expect(result.host).toBe("https://iwantbirthdaygift.com");
+  });
+
+  // loading 경계 안의 큰 본문은 첫 HTML에서 <div hidden>으로 따로 내려와 JS를 실행하지 않는 크롤러에게 숨겨진다.
+  test("keeps sitemap pages outside route loading boundaries", () => {
+    for (const path of [
+      "app/loading.tsx",
+      "app/sample/loading.tsx",
+      "app/terms/loading.tsx",
+      "app/privacy/loading.tsx",
+    ]) {
+      expect(existsSync(join(process.cwd(), path)), path).toBe(false);
+    }
   });
 });

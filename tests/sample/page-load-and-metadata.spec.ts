@@ -5,7 +5,7 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Page Overview", () => {
   test("Page Load and Metadata", async ({ page }) => {
-    // 1. 로그인하지 않은 새 페이지에서 `/sample` 로 이동합니다. (필요하면 `불러오는 중이에요…` 로딩 화면이 사라지고 `main[data-theme]` 가 나타날 때까지 대기)
+    // 1. 로그인하지 않은 새 페이지에서 `/sample` 로 이동합니다. (레벨 1 제목이 보일 때까지 대기)
     const response = await page.goto("/sample");
 
     const heading = page.getByRole("heading", {

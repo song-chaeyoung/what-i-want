@@ -166,7 +166,10 @@ function AdminShellSkeleton() {
           </h1>
         </div>
 
-        <AdminShellNav variant="desktop" />
+        {/* 루트 loading 경계가 없으므로 useSearchParams를 쓰는 nav는 fallback 안에서도 따로 감싼다. */}
+        <Suspense fallback={null}>
+          <AdminShellNav variant="desktop" />
+        </Suspense>
 
         <div className="mt-6 border-t border-line px-1.5 pt-4">
           <div className="text-caption font-semibold text-ink-hint">계정</div>
@@ -200,7 +203,9 @@ function AdminShellSkeleton() {
           </div>
         </header>
 
-        <AdminShellNav />
+        <Suspense fallback={null}>
+          <AdminShellNav />
+        </Suspense>
 
         <div className="w-full px-4 py-4 sm:px-7 sm:py-6">
           <AdminLoading />

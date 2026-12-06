@@ -3,6 +3,7 @@
 작성일: 2026-07-20
 코드 대조일: 2026-10-30
 추가 코드 대조일: 2026-11-04 (홈·샘플의 title·description·OG·Twitter 선언만)
+추가 코드 대조일: 2026-12-06 (route loading 경계만, 3.5절)
 
 이 문서는 SEO 기능의 의도와 현재 코드 구조를 설명합니다. 배포 환경을 이번에 다시 조회하거나 테스트를 실행한 결과는 아닙니다. 최초 배포 점검은 2.1절의 날짜 있는 이력으로 보존합니다.
 
@@ -66,6 +67,14 @@ Google 공식 문서에 따르면 `robots.txt`로 차단한 페이지는 크롤�
 ### 3.4 검색·답변용 봇과 학습용 봇을 구분합니다
 
 검색 및 사용자 요청에 따라 콘텐츠를 가져오는 봇은 홈과 샘플을 읽을 수 있어야 합니다. 모델 학습 목적의 봇도 마케팅 콘텐츠인 홈과 샘플만 읽을 수 있게 하며, 사용자별 위시리스트와 운영 경로는 차단합니다.
+
+### 3.5 검색 대상 페이지는 route loading 경계 밖에 둡니다
+
+sitemap에 넣는 페이지(`/`, `/sample`, `/terms`, `/privacy`)에는 `loading.tsx`를 두지 않습니다(2026-12-06 결정). React는 loading 경계 안에서 완료된 큰 본문(앞서 보낸 분량과 합쳐 12,800바이트 초과)을 로딩 화면 뒤 `<div hidden>`으로 따로 보내고 인라인 스크립트로 교체합니다(`node_modules/next/dist/compiled/react-dom/cjs/react-dom-server.node.production.js`의 `isEligibleForOutlining`과 6811행 부근). JS를 실행하는 Google 같은 크롤러는 영향이 적지만, JS를 실행하지 않는 AI 크롤러는 본문을 읽지 못할 수 있습니다.
+
+- 홈은 로그인 상태에 따라 바뀌는 CTA만 `Suspense`로 기다립니다. 기본 CTA `/login`은 로그인한 사용자를 `/onboarding`·`/admin`으로 보냅니다.
+- 기다림이 있고 검색 대상이 아닌 로그인·온보딩·관리자·공개 위시리스트는 각자 loading을 둡니다. 근거: [피드백 패턴](../../design/patterns/feedback.md).
+- 루트 `app/loading.tsx`를 다시 만들면 위 페이지가 모두 경계 안에 들어갑니다. [가드 테스트](../../../src/lib/design/metadata-routes.test.ts)가 이를 막습니다.
 
 ## 4. URL별 정책
 

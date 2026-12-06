@@ -45,6 +45,9 @@ test.describe("Page Overview", () => {
     await expect(
       page.getByText("올해도 함께 축하해줘서 고마워요. 편하게 골라주세요!"),
     ).toBeVisible();
+    await expect(header.locator("h1 + p + p")).toHaveText(
+      "이 페이지는 생일 선물 펀딩 예시예요. 선물, 금액, 계좌는 모두 체험용이에요.",
+    );
 
     // 4. 요약 정의 목록(dl)을 확인합니다.
     const summary = page.locator("dl").first();

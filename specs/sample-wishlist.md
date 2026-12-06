@@ -29,7 +29,7 @@
 
 ## 테스트 생성기(generator)를 위한 공통 주의사항
 
-1. **로딩 셸 대기**: 첫 응답 시 별도의 `<main>` 안에 `불러오는 중이에요…` 로딩 화면이 잠깐 나타나며, 이때 `getByRole('main')` 이 2개로 잡힐 수 있습니다(strict mode 위반). 반드시 `page.locator('main[data-theme]')` 또는 `getByRole('heading', { level: 1, name: '민지님의 위시리스트' })` 가 보일 때까지 기다린 뒤 검증하세요. dev 서버 첫 컴파일은 느릴 수 있으니 필요시 timeout 을 늘리세요.
+1. **첫 화면 대기**: 2026-12-06부터 `/sample`에는 route loading이 없어 첫 HTML에 본문이 바로 들어 있습니다. dev 서버 첫 컴파일은 느릴 수 있으니 `getByRole('heading', { level: 1, name: '민지님의 위시리스트' })` 가 보일 때까지 기다린 뒤 검증하고, 필요시 timeout 을 늘리세요.
 2. **생일 배지는 날짜 의존**: `5월 15일 · D-<N>` 의 N 은 실행 날짜(KST 기준)에 따라 달라집니다. `/^5월 15일 · (D-\d+|D-DAY)$/` 정규식으로만 검증하고 숫자를 고정하지 마세요.
 3. **통화 기호**: 금액은 `Intl.NumberFormat('ko-KR', KRW)` 결과(`₩43,040`)입니다. 기호는 전각 원화 기호(U+20A9)이므로 복사해서 쓰거나 `/43,040/` 정규식을 사용하세요.
 4. **클립보드 권한 (Chromium)**: 클립보드 내용을 `navigator.clipboard.readText()` 로 읽으려면 컨텍스트에 `clipboard-read`, `clipboard-write` 권한이 필요합니다. `test.use({ permissions: ['clipboard-read', 'clipboard-write'] })` 또는 `context.grantPermissions([...], { origin: 'http://localhost:3200' })` 로 부여하세요. 권한 거부 상태를 추측으로 시뮬레이션하지 말고, 실패 경로는 시나리오 8 처럼 `navigator.clipboard.writeText` 를 `addInitScript` 로 reject 되도록 스텁하세요.
@@ -73,7 +73,7 @@
 **File:** `tests/sample/page-load-and-metadata.spec.ts`
 
 **Steps:**
-  1. 로그인하지 않은 새 페이지에서 `/sample` 로 이동합니다. (필요하면 `불러오는 중이에요…` 로딩 화면이 사라지고 `main[data-theme]` 가 나타날 때까지 대기)
+  1. 로그인하지 않은 새 페이지에서 `/sample` 로 이동합니다. (레벨 1 제목이 보일 때까지 대기)
     - expect: 응답이 성공(HTTP 200)이고 최종 URL 의 pathname 이 `/sample` 로 유지된다 (로그인 페이지로 리다이렉트되지 않는다).
     - expect: 레벨 1 제목 `민지님의 위시리스트` 가 보인다.
     - expect: `main[data-theme]` 요소가 정확히 1개이고 `data-theme` 값이 `pixel_y2k` 이다.
@@ -101,6 +101,7 @@
   3. 제목과 소개문을 확인합니다.
     - expect: 레벨 1 제목이 `민지님의 위시리스트` 이다.
     - expect: 소개문 `올해도 함께 축하해줘서 고마워요. 편하게 골라주세요!` 가 보인다.
+    - expect: 소개문 바로 아래에 선물, 금액, 계좌가 체험용이라는 안내가 보인다.
   4. 요약 정의 목록(dl)을 확인합니다.
     - expect: 용어 `선물` 의 정의가 `2개` 이다.
     - expect: 용어 `모인 마음` 의 정의가 `₩43,040` 이다 (32,400 + 10,640 의 합계).
@@ -112,7 +113,8 @@
 **Steps:**
   1. `/sample` 로 이동하고 레벨 1 제목이 보일 때까지 대기한 뒤 `article` 요소를 조회합니다.
     - expect: `article` 이 정확히 2개이다.
-    - expect: DOM 순서가 `계좌 안내` details -> `축하 메시지 남기기` details -> 선물 카드 2개 -> `make your own` CTA 순이다.
+    - expect: DOM 순서가 친구 참여 예시, `계좌 안내` details, `축하 메시지 남기기` details, 선물 카드 2개, `단톡방 공유 문구`, `make your own` CTA 순이다.
+    - expect: 친구 참여 예시에는 헤드폰의 목표 금액 `45,000원`, 입력 금액 `32,400원`, 진행률 `72%` 가 보이고, 단톡방 공유 문구에는 선물 이름과 위시리스트 링크를 바꿔 넣을 자리가 보인다.
     - expect: 카드 순서가 `무선 헤드폰`(1번째), `생일 케이크`(2번째) 이다.
   2. 첫 번째 카드(`무선 헤드폰`)의 내용을 확인합니다.
     - expect: `NO. 1` 과 상태 라벨 `마음 모으는 중` 이 보인다.

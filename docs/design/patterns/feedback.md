@@ -1,6 +1,6 @@
 # 상태와 피드백
 
-코드 대조일: 2026-10-30. 차이와 미결정 정리: 2026-11-30.
+코드 대조일: 2026-10-30. 차이와 미결정 정리: 2026-11-30. 로딩 경계 범위 변경: 2026-12-06.
 
 [디자인 가이드](../README.md) · [기초 규칙](../foundations.md) · [폼](form.md) · [확인창](confirm-dialog.md) · [위시 카드](wish-card.md) · [온보딩](onboarding.md) · [메시지함](messages.md) · [공유 흐름](share-flow.md)
 
@@ -35,11 +35,14 @@
 
 | 범위 | 현재 기다림 표현 | 실패 시 표현 |
 | --- | --- | --- |
-| 루트 | 제품명과 `불러오는 중이에요…`, pulse | 오류 안내와 재시도·처음으로. [loading](../../../app/loading.tsx), [error](../../../app/error.tsx) |
+| 루트 | route loading 없음. 아래 문단 참고 | 오류 안내와 재시도·처음으로. [error](../../../app/error.tsx) |
+| 로그인·온보딩 | 제품명과 `불러오는 중이에요…`, pulse. [공용 화면](../../../components/brand-loading.tsx), [로그인 loading](../../../app/login/loading.tsx), [온보딩 loading](../../../app/onboarding/loading.tsx) | 루트 error를 따름 |
 | 관리자 | 지표·블록 skeleton, pulse | 차분한 카드와 `다시 시도`. [loading](../../../app/admin/loading.tsx), [error](../../../app/admin/error.tsx) |
 | 공개 | 전체 너비 헤더와 카드 skeleton, pulse | 공개 카드의 재시도 또는 404의 `처음으로`. [loading](../../../app/wishlist/[slug]/loading.tsx), [error](../../../app/wishlist/[slug]/error.tsx), [404](../../../app/wishlist/[slug]/not-found.tsx) |
 
 공개 경계에는 조회한 `data-theme`가 없으므로 `.theme-page`의 기본 `pixel_y2k`로 표시합니다. 선택 테마의 로딩 보장을 뜻하지 않습니다. 근거: 위 경계 파일과 [공개 기본 CSS](../../../app/public-themes.css).
+
+홈·샘플·이용약관·개인정보 처리방침에는 route loading을 두지 않습니다(2026-12-06 결정). loading 경계 안의 큰 본문은 첫 HTML에서 로딩 화면 뒤 `<div hidden>`으로 따로 내려오므로, JS를 실행하지 않는 검색·AI 크롤러가 본문을 읽지 못할 수 있습니다. 홈은 로그인 상태에 따라 바뀌는 CTA만 `Suspense`로 기다리고, 그동안 `내 위시리스트 만들기`(/login)를 보여 줍니다. 근거: [홈](../../../app/page.tsx), [경계 가드 테스트](../../../src/lib/design/metadata-routes.test.ts), [SEO 설계 3.5절](../../superpowers/specs/2026-07-20-seo-geo-crawler-metadata-design.md#35-검색-대상-페이지는-route-loading-경계-밖에-둡니다).
 
 제출 대기는 라우트 skeleton과 다릅니다. 공개 참여는 버튼의 `보내는 중...`, 링크 정보 불러오기는 `불러오는 중…`과 비활성화를 사용합니다. 근거: [공개 submit](../../../components/public-participation-submit-button.tsx), [링크 불러오기](../../../app/admin/wishes/link-autofill-button.tsx).
 
@@ -79,7 +82,7 @@
 ## 차이와 미결정
 
 - 로딩을 몇 ms 뒤에 표시하거나 최소 몇 ms 유지하는 시간 규칙은 없습니다. 현 skeleton의 개수·모양을 완성 화면과 항상 동일한 계약으로 일반화하지 않습니다. (2026-11-30 현행 유지 결정)
-- route skeleton의 `animate-pulse`에는 `motion-reduce:animate-none`을 붙입니다(2026-11-30 결정). 대상은 [루트 loading](../../../app/loading.tsx), [공개 loading](../../../app/wishlist/[slug]/loading.tsx), [관리자 loading](../../../app/admin/loading.tsx), [관리자 layout](../../../app/admin/layout.tsx)입니다. 관리자 안내의 reduced-motion과 그 밖 모션을 하나의 공통 정책으로 묶지는 않았습니다. (2026-11-30 현행 유지 결정)
+- route skeleton의 `animate-pulse`에는 `motion-reduce:animate-none`을 붙입니다(2026-11-30 결정). 대상은 [로그인·온보딩 loading](../../../components/brand-loading.tsx), [공개 loading](../../../app/wishlist/[slug]/loading.tsx), [관리자 loading](../../../app/admin/loading.tsx), [관리자 layout](../../../app/admin/layout.tsx)입니다. 관리자 안내의 reduced-motion과 그 밖 모션을 하나의 공통 정책으로 묶지는 않았습니다. (2026-11-30 현행 유지 결정)
 
 ## 확인 방법
 
