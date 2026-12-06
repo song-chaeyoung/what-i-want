@@ -18,16 +18,25 @@ test.describe("Page Overview", () => {
     // expect: `article` 이 정확히 2개이다.
     await expect(articles).toHaveCount(2);
 
-    // expect: DOM 순서가 `계좌 안내` details -> `축하 메시지 남기기` details -> 선물 카드 2개 -> `make your own` CTA 순이다.
+    // expect: 참여 예시와 공유 문구가 각각 참여 영역 앞과 선물 카드 뒤에 있다.
     const sections = articles.first().locator("..").locator(":scope > *");
-    await expect(sections).toHaveCount(5);
-    await expect(sections.nth(0)).toHaveJSProperty("tagName", "DETAILS");
-    await expect(sections.nth(0)).toContainText("계좌 안내");
+    await expect(sections).toHaveCount(7);
+    const guide = sections.nth(0);
+    await expect(guide.getByRole("heading", { name: "친구가 링크를 받으면 이렇게 참여해요" })).toBeVisible();
+    await expect(guide.getByText("45,000원", { exact: true })).toBeVisible();
+    await expect(guide.getByText("32,400원", { exact: true })).toBeVisible();
+    await expect(guide.getByText("72%", { exact: true })).toBeVisible();
     await expect(sections.nth(1)).toHaveJSProperty("tagName", "DETAILS");
-    await expect(sections.nth(1)).toContainText("축하 메시지 남기기");
-    await expect(sections.nth(2)).toHaveJSProperty("tagName", "ARTICLE");
+    await expect(sections.nth(1)).toContainText("계좌 안내");
+    await expect(sections.nth(2)).toHaveJSProperty("tagName", "DETAILS");
+    await expect(sections.nth(2)).toContainText("축하 메시지 남기기");
     await expect(sections.nth(3)).toHaveJSProperty("tagName", "ARTICLE");
-    await expect(sections.nth(4)).toContainText("make your own");
+    await expect(sections.nth(4)).toHaveJSProperty("tagName", "ARTICLE");
+    const shareExample = sections.nth(5);
+    await expect(shareExample.getByRole("heading", { name: "단톡방 공유 문구" })).toBeVisible();
+    await expect(shareExample.locator("blockquote")).toContainText("[선물 이름]");
+    await expect(shareExample.locator("blockquote")).toContainText("[내 위시리스트 링크]");
+    await expect(sections.nth(6)).toContainText("make your own");
 
     // expect: 카드 순서가 `무선 헤드폰`(1번째), `생일 케이크`(2번째) 이다.
     await expect(articles.nth(0)).toContainText("무선 헤드폰");

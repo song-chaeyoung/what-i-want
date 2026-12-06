@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { WithdrawnToast } from "@/components/withdrawn-toast";
@@ -58,11 +58,23 @@ const previewWishes = [
   },
 ] as const;
 
-const homeSteps: Array<{ number: string; title: ReactNode; label: string }> = [
-  { number: "01", title: <>만들<wbr />기</>, label: "선물 담기" },
-  { number: "02", title: <>공유<wbr />하기</>, label: "링크 보내기" },
-  { number: "03", title: "마음 받기", label: "메시지 도착" },
-];
+const homeSteps = [
+  {
+    title: "선물과 목표 금액을 정해요",
+    description:
+      "카카오나 Google 계정으로 로그인해 위시리스트를 만들고, 받고 싶은 선물과 목표 금액을 담아요. 계좌로 받고 싶다면 설정에서 계좌 안내를 등록해요.",
+  },
+  {
+    title: "링크를 친구에게 보내요",
+    description:
+      "관리 화면의 ‘내 공개 주소’에서 위시리스트 링크를 복사해 친구에게 보내요. 카카오톡 단체방에도 공유할 수 있어요.",
+  },
+  {
+    title: "축하 메시지와 마음을 받아요",
+    description:
+      "친구는 링크를 열어 축하 메시지만 남기거나, 선물을 골라 보탤 금액과 메시지를 남길 수 있어요. 계좌가 안내되면 친구가 그 계좌로 직접 송금해요.",
+  },
+] as const;
 
 async function getHomeAccountCta(): Promise<{ label: string; href: string }> {
   const session = await auth();
@@ -93,9 +105,24 @@ const faqJsonLd = {
   })),
 };
 
-export default async function Home() {
+// 로그인 상태에 따라 바뀌는 CTA만 기다린다. 나머지 본문은 첫 HTML에 바로 들어가야 검색·AI 크롤러가 읽을 수 있다.
+async function HomeAccountCta() {
   const homeAccountCta = await getHomeAccountCta();
 
+  return <HomeAccountCtaLink {...homeAccountCta} />;
+}
+
+function HomeAccountCtaLink({ label, href }: { label: string; href: string }) {
+  return (
+    <Button asChild variant="cta" className="sm:px-6">
+      <Link href={href}>
+        <span className="whitespace-normal break-keep">{label}</span>
+      </Link>
+    </Button>
+  );
+}
+
+export default function Home() {
   return (
     <main className="pixel-dot-bg min-h-dvh text-ink">
       <Suspense fallback={null}>
@@ -119,18 +146,15 @@ export default async function Home() {
             <p className="max-w-lg text-base font-semibold leading-7 text-ink-soft sm:text-lg sm:leading-8">
               {HOME_COPY.description}
             </p>
-            <p className="max-w-lg text-sm font-semibold leading-6 text-ink-faint">
-              {HOME_COPY.subDescription}
+            <p className="max-w-lg break-keep break-words text-sm font-semibold leading-6 text-ink-soft">
+              위시리스트를 만드는 사람만 로그인하면 돼요. 친구는 가입 없이 축하 메시지를 남기고, 계좌가 안내되면 직접 송금할 수 있어요.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button asChild variant="cta" className="sm:px-6">
-              <Link href={homeAccountCta.href}>
-                <span className="whitespace-normal break-keep">
-                  {homeAccountCta.label}
-                </span>
-              </Link>
-            </Button>
+            {/* 로그인한 사용자가 기본 CTA를 눌러도 /login이 /onboarding·/admin으로 보낸다. */}
+            <Suspense fallback={<HomeAccountCtaLink label={HOME_COPY.cta} href="/login" />}>
+              <HomeAccountCta />
+            </Suspense>
             <Button
               asChild
               variant="cta"
@@ -141,36 +165,6 @@ export default async function Home() {
               </Link>
             </Button>
           </div>
-
-          <ol
-            role="list"
-            className="m-0 grid list-none grid-cols-3 gap-3 p-0 sm:gap-4"
-          >
-            {homeSteps.map((step, index) => (
-              <li
-                key={step.number}
-                className="relative flex min-w-0 flex-col items-start gap-2"
-              >
-                {index < homeSteps.length - 1 ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-4 left-10 -right-2 h-0 border-t-2 border-dotted border-ink"
-                  />
-                ) : null}
-                <span className="relative z-10 grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-yellow font-pixel text-xs leading-none text-purple">
-                  {index + 1}
-                </span>
-                <div className="min-w-0 w-full">
-                  <h2 className="font-pixel break-keep break-words text-sm tracking-normal text-purple">
-                    {step.title}
-                  </h2>
-                  <p className="mt-1 break-keep break-words text-xs font-black text-ink-soft">
-                    {step.label}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
         </div>
 
         <Card variant="pixel" surface="paper" shadow="xs" className="p-4 sm:p-5">
@@ -188,6 +182,66 @@ export default async function Home() {
               <PreviewWish key={wish.title} {...wish} />
             ))}
           </div>
+        </Card>
+      </section>
+
+      <section
+        aria-labelledby="birthday-funding-guide"
+        className="mx-auto w-full max-w-6xl px-5 pb-14 sm:px-8 lg:pb-20"
+      >
+        <Card variant="pixel" surface="paper" shadow="xs" className="grid gap-6 p-4 sm:p-6 lg:p-8">
+          <h2
+            id="birthday-funding-guide"
+            className="font-pixel break-keep wrap-anywhere text-2xl tracking-normal text-balance text-purple sm:text-4xl"
+          >
+            생일 펀딩 만드는 법
+          </h2>
+          <ol
+            role="list"
+            className="m-0 grid list-none gap-3 p-0 sm:gap-4 md:grid-cols-3"
+          >
+            {homeSteps.map((step, index) => (
+              <li
+                key={step.title}
+                className="relative flex min-w-0 flex-col items-start gap-2"
+              >
+                {index < homeSteps.length - 1 ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-4 left-10 -right-2 hidden border-t-2 border-dotted border-ink md:block"
+                  />
+                ) : null}
+                <span
+                  aria-hidden="true"
+                  className="relative z-10 grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-yellow font-pixel text-xs leading-none text-purple"
+                >
+                  {index + 1}
+                </span>
+                <div className="min-w-0 w-full">
+                  <h3 className="font-pixel break-keep break-words text-base tracking-normal text-purple">
+                    {step.title}
+                  </h3>
+                  <p className="mt-1 break-keep break-words text-sm font-semibold leading-6 text-ink-soft">
+                    {step.description}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="space-y-2 border-l-2 border-purple pl-2 sm:pl-3">
+            <h3 className="break-keep wrap-anywhere text-sm font-black text-purple sm:text-base">
+              ‘모인 마음’과 진행률은 어떻게 계산하나요?
+            </h3>
+            <p className="max-w-2xl break-keep break-words text-sm font-semibold leading-6 text-ink-soft">
+              ‘모인 마음’에는 친구들이 입력한 금액이 반영돼요. 선물별 진행률은 그 선물에 기록된 금액을 목표 금액과 비교해 보여줘요. 실제 입금 내역은 생일자가 계좌에서 직접 확인해요.
+            </p>
+          </div>
+          <Link
+            href="/sample"
+            className="max-w-full justify-self-start break-keep wrap-anywhere text-sm font-black text-purple underline underline-offset-4"
+          >
+            생일 펀딩 예시 보기
+          </Link>
         </Card>
       </section>
 

@@ -1,12 +1,9 @@
 import { chromium, expect, test, type Page } from "@playwright/test";
 
-const stepTexts = [
-  "만들기",
-  "선물 담기",
-  "공유하기",
-  "링크 보내기",
-  "마음 받기",
-  "메시지 도착",
+const stepTitles = [
+  "선물과 목표 금액을 정해요",
+  "링크를 친구에게 보내요",
+  "축하 메시지와 마음을 받아요",
 ] as const;
 
 const viewports = [
@@ -38,8 +35,15 @@ for (const viewport of viewports) {
         await activePage.setViewportSize({ width: viewport.width, height: viewport.height });
       }
       await activePage.goto(browser ? `${baseURL}/` : "/");
-      const list = activePage.locator('ol[role="list"]');
-      await expect(list).toBeVisible();
+      await expect(activePage.getByText(/위시리스트를 만드는 사람만 로그인하면 돼요/))
+        .toBeVisible();
+      const guide = activePage.getByRole("region", { name: "생일 펀딩 만드는 법" });
+      const list = guide.getByRole("list");
+      await expect(list.getByRole("heading")).toHaveText([...stepTitles]);
+      await expect(guide.getByText(/실제 입금 내역은 생일자가 계좌에서 직접 확인해요/))
+        .toBeVisible();
+      const exampleLink = guide.getByRole("link", { name: "생일 펀딩 예시 보기" });
+      await expect(exampleLink).toHaveAttribute("href", "/sample");
 
       const measured = await list.evaluate((element) => {
         const textPieces = (node: Element) => {
@@ -82,7 +86,7 @@ for (const viewport of viewports) {
           return lines.map((line) => line.trim()).filter((line) => line.length > 0);
         };
 
-        const nodes = [...element.querySelectorAll("h2, p")].map((node) => {
+        const nodes = [...element.querySelectorAll("h3, p")].map((node) => {
           const style = getComputedStyle(node);
           const pieces = textPieces(node);
           let inkRight = 0;
@@ -113,6 +117,7 @@ for (const viewport of viewports) {
         const heading = document.querySelector("h1");
         return {
           nodes,
+          stepTops: [...element.children].map((step) => step.getBoundingClientRect().top),
           viewport: document.documentElement.clientWidth,
           pageOverflow:
             document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -123,7 +128,8 @@ for (const viewport of viewports) {
         };
       });
 
-      expect(measured.nodes.map((node) => node.text)).toEqual([...stepTexts]);
+      expect(measured.nodes).toHaveLength(stepTitles.length * 2);
+      expect(new Set(measured.stepTops).size).toBe(viewport.width === 1280 ? 1 : stepTitles.length);
       for (const node of measured.nodes) {
         expect(node.textOverflow, node.text).not.toBe("ellipsis");
         expect(node.whiteSpace, node.text).not.toBe("nowrap");
@@ -132,20 +138,12 @@ for (const viewport of viewports) {
         expect(node.overflowX, node.text).not.toBe("hidden");
         expect(node.scrollWidth, node.text).toBeLessThanOrEqual(node.clientWidth);
         expect(node.scrollHeight, node.text).toBeLessThanOrEqual(node.clientHeight);
-        if (node.text.includes(" ") && node.lines.length > 1) {
-          const words = node.text.split(/\s+/);
-          for (const line of node.lines) {
-            expect(words, `${node.text} -> ${node.lines.join(" | ")}`).toContain(line);
-          }
-        }
+        expect(node.lines.join(" "), node.text).toBe(node.text);
         expect(node.right, node.text).toBeLessThanOrEqual(measured.viewport + 1);
       }
 
       if (viewport.fontSize === null) {
         expect(measured.pageOverflow).toBeLessThanOrEqual(0);
-        for (const node of measured.nodes) {
-          expect(node.lines, node.text).toEqual([node.text]);
-        }
       }
 
       if (viewport.width === 320) {
@@ -162,29 +160,15 @@ for (const viewport of viewports) {
         expect(measured.scrollWidth).toBe(320);
       }
 
-      if (viewport.fontSize) {
-        const intendedBreaks: Record<string, string[][]> = {
-          만들기: [["만들기"], ["만들", "기"]],
-          공유하기: [["공유하기"], ["공유", "하기"]],
-        };
-        for (const node of measured.nodes) {
-          const allowed = intendedBreaks[node.text];
-          if (!allowed) {
-            continue;
-          }
-          expect(allowed, node.lines.join(" | ")).toContainEqual(node.lines);
-          if (node.text === "공유하기") {
-            for (const line of node.lines) {
-              expect([...line].length, line).toBeGreaterThan(1);
-            }
-          }
-        }
-      }
-
       if (viewport.shot) {
-        await list.screenshot({
+        await guide.screenshot({
           path: `test-results/home-steps-320-${viewport.shot}.png`,
         });
+      }
+
+      if (viewport.width === 390) {
+        await exampleLink.click();
+        await expect(activePage).toHaveURL(/\/sample$/);
       }
     } finally {
       await browser?.close();

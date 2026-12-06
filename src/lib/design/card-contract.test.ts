@@ -98,7 +98,7 @@ describe("card variant contract", () => {
       "app/onboarding/page.tsx",
       "app/not-found.tsx",
       "app/error.tsx",
-      "app/loading.tsx",
+      "components/brand-loading.tsx",
       "components/legal-document.tsx",
       "components/site-footer.tsx",
       "app/admin/layout.tsx",

@@ -23,13 +23,17 @@ describe("home UI contract", () => {
     expect(source).not.toContain('className="pixel-board bg-[#fffdf7] p-5"');
   });
 
-  test("adds the make share receive flow as short step UI", () => {
+  test("puts the funding guide and progress explanation between the preview and FAQ", () => {
     const source = readFileSync(homePagePath, "utf8");
+    const guideTitle = source.indexOf("생일 펀딩 만드는 법");
+    const steps = source.indexOf("homeSteps.map");
+    const progress = source.indexOf("‘모인 마음’과 진행률은 어떻게 계산하나요?");
 
-    expect(source).toContain("homeSteps.map");
-    expect(source).toContain("만들<wbr />기");
-    expect(source).toContain("공유<wbr />하기");
-    expect(source).toContain("마음 받기");
+    expect(source.indexOf("<PreviewWish")).toBeGreaterThan(-1);
+    expect(source.indexOf("<PreviewWish")).toBeLessThan(guideTitle);
+    expect(guideTitle).toBeLessThan(steps);
+    expect(steps).toBeLessThan(progress);
+    expect(progress).toBeLessThan(source.indexOf("자주 묻는 질문"));
   });
 
   test("drops decorative fake progress signals from the home page", () => {
@@ -38,7 +42,6 @@ describe("home UI contract", () => {
     expect(source).not.toContain("homeSignals");
     expect(source).not.toContain("오늘 모인 마음");
     expect(source).not.toContain('text="LIVE"');
-    expect(source).toContain("HOME_COPY.subDescription");
   });
 
   test("uses authenticated home CTA copy and destinations", () => {
@@ -48,11 +51,14 @@ describe("home UI contract", () => {
     expect(source).toContain(
       'import { getOnboardingState } from "@/src/lib/onboarding/repository";',
     );
-    expect(source).toContain("export default async function Home()");
+    // 페이지 본문은 기다리지 않고 CTA만 Suspense 안에서 로그인 상태를 읽는다.
+    expect(source).toContain("export default function Home()");
     expect(source).toContain("const homeAccountCta = await getHomeAccountCta();");
     expect(source).toContain("const session = await auth();");
-    expect(source).toContain('href={homeAccountCta.href}');
-    expect(source).toContain("{homeAccountCta.label}");
+    expect(source).toContain("<HomeAccountCtaLink {...homeAccountCta} />");
+    expect(source).toContain(
+      '<Suspense fallback={<HomeAccountCtaLink label={HOME_COPY.cta} href="/login" />}>',
+    );
     expect(source).toContain('label: HOME_COPY.cta, href: "/login"');
     expect(source).toContain(
       'label: "위시리스트 만들기 계속하기", href: "/onboarding"',
@@ -87,7 +93,7 @@ describe("home UI contract", () => {
 
     expect(listTag).toContain('role="list"');
     expect(listTag).toContain("list-none");
-    expect(listTag).toContain("grid-cols-3");
+    expect(listTag).toContain("md:grid-cols-3");
     expect(listTag).toContain("gap-3");
     expect(steps).toContain("rounded-full");
     expect(steps).toContain("border-2 border-ink");
@@ -101,6 +107,7 @@ describe("home UI contract", () => {
     expect(steps).toContain("{index + 1}");
     expect(steps).toContain("border-dotted");
     expect(steps).toContain("border-t-2");
+    expect(steps).toContain("md:block");
     expect(steps).not.toContain("border-l-2");
     expect(steps).not.toContain("text-micro");
     expect(steps).not.toContain("text-accent-main");

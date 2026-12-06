@@ -33,6 +33,11 @@ type PublicWishlistViewProps = {
   items: PublicWishItemView[];
   account: PublicBankAccountView | null;
   demo?: boolean;
+  demoContent?: {
+    introduction: string;
+    participationGuide: React.ReactNode;
+    shareExample: React.ReactNode;
+  };
   children?: React.ReactNode;
 };
 
@@ -41,6 +46,7 @@ export function PublicWishlistView({
   items,
   account,
   demo = false,
+  demoContent,
   children,
 }: PublicWishlistViewProps) {
   const totalFundedAmount = items.reduce(
@@ -92,6 +98,11 @@ export function PublicWishlistView({
           <p className="mt-5 text-base font-semibold leading-7 text-(--header-sub)">
             {description}
           </p>
+          {demoContent ? (
+            <p className="mt-3 break-keep wrap-anywhere text-sm font-semibold leading-6 text-(--header-sub)">
+              {demoContent.introduction}
+            </p>
+          ) : null}
 
           <dl className="mt-6 grid grid-cols-2 gap-3">
             <SummaryBox
@@ -107,6 +118,7 @@ export function PublicWishlistView({
       </header>
 
       <section className="mx-auto w-full max-w-6xl space-y-5 px-5 py-6 sm:px-8 lg:py-8">
+        {demoContent?.participationGuide}
         {account ? <PublicAccountSection account={account} /> : null}
 
         <MessageOnlyForm slug={wishlist.slug} demo={demo} />
@@ -133,6 +145,7 @@ export function PublicWishlistView({
           </Card>
         )}
 
+        {demoContent?.shareExample}
         <div className="theme-cta mt-8 flex flex-col items-center gap-4 pt-8 pb-4 text-center">
           <p className="theme-label text-xs">make your own</p>
           <Button asChild variant="theme" className="h-12 px-6 text-sm">
