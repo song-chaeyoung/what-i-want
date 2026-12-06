@@ -46,6 +46,18 @@
   --addon-bg: #f9fafb;
   --placeholder-bg: #f4f4f3;
   --mock-field-bg: #fafafa;
+  /* 1단계 이름 정리 토큰. Tailwind 기본 색 값을 그대로 옮긴 :root 전용 변수라 공개 테마가 덮어쓰지 않는다. docs/design/tokens-mapping.md */
+  --plain: #fff;
+  --on-dark: #fff;
+  --scrim: #000;
+  --ink-hover: #000;
+  --ink-body: oklch(27.4% 0.006 286.033);
+  --ink-mid: oklch(37% 0.013 285.805);
+  --ink-subtle: oklch(44.2% 0.017 285.786);
+  --ink-hint: oklch(55.2% 0.016 285.938);
+  --ink-placeholder: oklch(70.5% 0.015 286.067);
+  --line-focus: oklch(70.5% 0.015 286.067);
+  --hover-tint: oklch(96.7% 0.001 286.375);
   /* 꽃가루만 :root. @theme 유틸로 연결하지 않는다. */
   --confetti-violet: #7c3aed;
   --confetti-amber: #f59e0b;
@@ -147,6 +159,17 @@
   --color-addon-bg: var(--addon-bg);
   --color-placeholder-bg: var(--placeholder-bg);
   --color-mock-field-bg: var(--mock-field-bg);
+  --color-plain: var(--plain);
+  --color-on-dark: var(--on-dark);
+  --color-scrim: var(--scrim);
+  --color-ink-hover: var(--ink-hover);
+  --color-ink-body: var(--ink-body);
+  --color-ink-mid: var(--ink-mid);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-ink-hint: var(--ink-hint);
+  --color-ink-placeholder: var(--ink-placeholder);
+  --color-line-focus: var(--line-focus);
+  --color-hover-tint: var(--hover-tint);
   --color-point: var(--point);
   --color-blush: var(--tint-blush);
   --color-yellow: var(--tint-yellow);

@@ -428,7 +428,7 @@ function GiftFallback() {
   return (
     <>
       <div className="gm gm-pixel">
-        <div className="font-pixel grid h-16 w-16 grid-cols-4 grid-rows-4 border-2 border-ink bg-white shadow-pixel-md lg:h-28 lg:w-28">
+        <div className="font-pixel grid h-16 w-16 grid-cols-4 grid-rows-4 border-2 border-ink bg-plain shadow-pixel-md lg:h-28 lg:w-28">
           <div className="col-span-4 border-b-2 border-ink bg-point" />
           <div className="col-span-1 row-span-3 border-r-2 border-ink bg-blush" />
           <div className="col-span-2 row-span-3 grid place-items-center bg-mint text-micro font-black text-purple lg:text-sm">
@@ -438,7 +438,7 @@ function GiftFallback() {
         </div>
       </div>
       <div className="gm gm-line">
-        <div className="grid h-16 w-16 grid-cols-4 grid-rows-4 border-[1.5px] border-(--ink) bg-white lg:h-28 lg:w-28">
+        <div className="grid h-16 w-16 grid-cols-4 grid-rows-4 border-[1.5px] border-(--ink) bg-plain lg:h-28 lg:w-28">
           <div className="col-span-4 border-b-[1.5px] border-(--ink)" />
           <div className="col-span-1 row-span-3 border-r-[1.5px] border-(--ink)" />
           <div className="col-span-2 row-span-3 grid place-items-center text-micro font-black tracking-[1.6px] text-(--ink) lg:text-sm">
@@ -449,7 +449,7 @@ function GiftFallback() {
       </div>
       <div className="gm gm-soft">
         <div className="grid h-16 w-16 place-items-center rounded-3xl bg-(--gift-soft-bg) lg:h-28 lg:w-28">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-white/70 text-micro font-black text-(--gift-soft-ink) lg:h-16 lg:w-16 lg:text-sm">
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-plain/70 text-micro font-black text-(--gift-soft-ink) lg:h-16 lg:w-16 lg:text-sm">
             GIFT
           </span>
         </div>

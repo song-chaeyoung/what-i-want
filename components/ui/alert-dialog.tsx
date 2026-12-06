@@ -33,7 +33,7 @@ function AlertDialogOverlay({
     <AlertDialogPrimitive.Overlay
       data-slot="alert-dialog-overlay"
       className={cn(
-        "fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px]",
+        "fixed inset-0 z-40 bg-scrim/45 backdrop-blur-[2px]",
         className,
       )}
       {...props}
@@ -81,7 +81,7 @@ function AlertDialogDescription({
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
       className={cn(
-        "mt-2 text-sm font-medium leading-6 break-keep text-zinc-600",
+        "mt-2 text-sm font-medium leading-6 break-keep text-ink-subtle",
         className,
       )}
       {...props}

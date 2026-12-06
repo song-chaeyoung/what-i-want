@@ -10,7 +10,7 @@ export function SiteFooter({ variant = "full" }: SiteFooterProps) {
   const supportUrl = process.env.SUPPORT_URL?.trim();
 
   return (
-    <footer className="border-t-2 border-ink bg-white text-ink">
+    <footer className="border-t-2 border-ink bg-plain text-ink">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p className="font-pixel text-lg leading-none tracking-normal text-purple">
           {BRAND_NAME}

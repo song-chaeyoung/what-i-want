@@ -13,11 +13,11 @@ const cardVariants = cva("", {
       default: shadcnCardClassName,
       pixel: "border-2 border-ink",
       theme: "theme-card",
-      admin: "rounded-md border border-line bg-white",
+      admin: "rounded-md border border-line bg-plain",
     },
     surface: {
       paper: "bg-paper",
-      white: "bg-white",
+      white: "bg-plain",
     },
     shadow: {
       none: "",

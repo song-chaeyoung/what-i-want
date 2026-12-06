@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 const countClassName =
-  "inline-flex h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-full bg-point px-1 text-micro font-bold leading-none text-white";
+  "inline-flex h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-full bg-point px-1 text-micro font-bold leading-none text-on-dark";
 
 const fontSizes = ["text-micro", "text-caption", "text-tab", "text-nav"] as const;
 const shadows = [
@@ -29,7 +29,7 @@ describe("tailwind-merge custom scales", () => {
   test("keeps the unread count classes and a pixel shadow beside a shadow color", () => {
     const merged = cn(countClassName);
     expect(merged).toContain("text-micro");
-    expect(merged).toContain("text-white");
+    expect(merged).toContain("text-on-dark");
     expect(merged).toContain("leading-none");
 
     for (const shadow of shadows) {
@@ -137,7 +137,7 @@ describe("tailwind-merge custom scales", () => {
     );
 
     expect(html).toContain("text-micro");
-    expect(html).toContain("text-white");
+    expect(html).toContain("text-on-dark");
     expect(html).toContain("leading-none");
   });
 });

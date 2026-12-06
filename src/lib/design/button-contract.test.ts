@@ -35,7 +35,7 @@ describe("button variant contract", () => {
     expect(buttonVariants({ variant: "danger-solid" })).toContain(
       "border-danger",
     );
-    expect(buttonVariants({ variant: "danger-solid" })).toContain("text-white");
+    expect(buttonVariants({ variant: "danger-solid" })).toContain("text-on-dark");
     expect(buttonVariants({ variant: "danger-solid" })).toContain(
       "hover:bg-danger-strong",
     );
@@ -47,7 +47,7 @@ describe("button variant contract", () => {
     expect(cta).not.toContain("h-8");
 
     expect(buttonVariants({ variant: "admin" })).toContain("bg-ink");
-    expect(buttonVariants({ variant: "admin" })).toContain("hover:bg-black");
+    expect(buttonVariants({ variant: "admin" })).toContain("hover:bg-ink-hover");
     expect(buttonVariants({ variant: "admin-outline", size: "icon-admin" })).toContain("size-9");
     expect(buttonVariants({ variant: "danger" })).toContain("text-danger");
     expect(buttonVariants({ variant: "danger" })).toContain("hover:bg-danger-tint");
@@ -64,8 +64,8 @@ describe("button variant contract", () => {
     expect(google).toContain("border-2");
     expect(google).toContain("border-line-strong");
     expect(google).toContain("font-black");
-    expect(google).toContain("bg-white");
-    expect(google).toContain("hover:bg-zinc-100");
+    expect(google).toContain("bg-plain");
+    expect(google).toContain("hover:bg-hover-tint");
     expect(buttonSource).not.toContain("social:");
     expect(buttonSource).not.toContain("social-neutral");
     expect(buttonVariants({ variant: "link" })).toContain("hover:text-ink");

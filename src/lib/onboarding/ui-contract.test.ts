@@ -49,9 +49,9 @@ describe("onboarding UI contract", () => {
     expect(source).toContain('shadow="lg"');
     expect(source).toContain("text-zinc-600");
     expect(source).toContain('variant="onboarding"');
-    expect(inputVariants({ variant: "onboarding" })).toContain("focus:border-zinc-400");
-    expect(inputVariants({ variant: "onboarding" })).toContain("placeholder:text-zinc-400");
-    expect(textareaVariants({ variant: "onboarding" })).toContain("focus:border-zinc-400");
+    expect(inputVariants({ variant: "onboarding" })).toContain("focus:border-line-focus");
+    expect(inputVariants({ variant: "onboarding" })).toContain("placeholder:text-ink-placeholder");
+    expect(textareaVariants({ variant: "onboarding" })).toContain("focus:border-line-focus");
     expect(source).not.toContain("bg-[#f7f5f0]");
   });
 
