@@ -135,8 +135,8 @@ export default async function AdminSettingsPage() {
               required
               hint="영문 소문자, 숫자, 하이픈만 사용할 수 있습니다. sample은 서비스 전용 주소입니다."
             >
-              <div className="flex overflow-hidden rounded-md border border-line bg-addon-bg focus-within:border-zinc-400">
-                <span className="inline-flex items-center border-r border-line px-3 text-sm font-semibold text-zinc-600">
+              <div className="flex overflow-hidden rounded-md border border-line bg-addon-bg focus-within:border-line-focus">
+                <span className="inline-flex items-center border-r border-line px-3 text-sm font-semibold text-ink-subtle">
                   /wishlist/
                 </span>
                 <input
@@ -147,7 +147,7 @@ export default async function AdminSettingsPage() {
                   maxLength={32}
                   required
                   defaultValue={settings.wishlist.slug}
-                  className="h-10 w-full bg-white px-3 text-sm text-zinc-800 outline-none"
+                  className="h-10 w-full bg-plain px-3 text-sm text-ink-body outline-none"
                 />
               </div>
             </AdminField>
@@ -347,7 +347,7 @@ function SettingsSection({
       <section id={id}>
         <div className="border-b border-line px-4 py-3">
           <h3 className="text-sm font-bold tracking-normal text-ink">{title}</h3>
-          <p className="mt-1 text-sm leading-6 text-zinc-600">{description}</p>
+          <p className="mt-1 text-sm leading-6 text-ink-subtle">{description}</p>
         </div>
         <div className="divide-y divide-line">{children}</div>
       </section>

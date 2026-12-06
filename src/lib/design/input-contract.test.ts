@@ -112,7 +112,7 @@ describe("input variant contract", () => {
     expect(wishes).toContain("bg-placeholder-bg");
     expect(settings).toContain("bg-addon-bg");
     expect(settings).toContain(
-      'className="h-10 w-full bg-white px-3 text-sm text-zinc-800 outline-none"',
+      'className="h-10 w-full bg-plain px-3 text-sm text-ink-body outline-none"',
     );
     expect(account).toContain('inputVariants({ variant: "admin" })');
     expect(onboarding).toContain('variant="onboarding"');

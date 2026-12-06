@@ -16,7 +16,7 @@ describe("private wishlist share notice", () => {
     );
 
     expect(privateHtml).toContain(ADMIN_COPY.privateShareNotice);
-    expect(privateHtml).toContain("text-zinc-500");
+    expect(privateHtml).toContain("text-ink-hint");
     expect(publicHtml).toBe("");
   });
 

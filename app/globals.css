@@ -58,6 +58,19 @@
   --ink-placeholder: oklch(70.5% 0.015 286.067);
   --line-focus: oklch(70.5% 0.015 286.067);
   --hover-tint: oklch(96.7% 0.001 286.375);
+  /* 2단계. 관리자·온보딩에서 옮긴 값. 이 역시 :root 전용이다. */
+  --line-hover: oklch(87.1% 0.006 286.286);
+  --ink-disabled: oklch(87.1% 0.006 286.286);
+  --focus-ring: oklch(87.1% 0.006 286.286);
+  --dot-idle: oklch(87.1% 0.006 286.286);
+  --skeleton: oklch(92% 0.004 286.32);
+  --skeleton-soft: oklch(96.7% 0.001 286.375);
+  --today-bg: oklch(96.7% 0.001 286.375);
+  --hover-faint: oklch(98.5% 0 0);
+  --required-mark: oklch(64.5% 0.246 16.439);
+  --heart-fill: oklch(71.2% 0.194 13.428);
+  --heart-line: oklch(64.5% 0.246 16.439);
+  --mock-action-bg: oklch(94.5% 0.129 101.54);
   /* 꽃가루만 :root. @theme 유틸로 연결하지 않는다. */
   --confetti-violet: #7c3aed;
   --confetti-amber: #f59e0b;
@@ -170,6 +183,18 @@
   --color-ink-placeholder: var(--ink-placeholder);
   --color-line-focus: var(--line-focus);
   --color-hover-tint: var(--hover-tint);
+  --color-line-hover: var(--line-hover);
+  --color-ink-disabled: var(--ink-disabled);
+  --color-focus-ring: var(--focus-ring);
+  --color-dot-idle: var(--dot-idle);
+  --color-skeleton: var(--skeleton);
+  --color-skeleton-soft: var(--skeleton-soft);
+  --color-today-bg: var(--today-bg);
+  --color-hover-faint: var(--hover-faint);
+  --color-required-mark: var(--required-mark);
+  --color-heart-fill: var(--heart-fill);
+  --color-heart-line: var(--heart-line);
+  --color-mock-action-bg: var(--mock-action-bg);
   --color-point: var(--point);
   --color-blush: var(--tint-blush);
   --color-yellow: var(--tint-yellow);

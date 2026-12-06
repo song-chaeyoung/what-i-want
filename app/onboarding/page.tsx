@@ -61,7 +61,7 @@ export default async function OnboardingPage({
               <h1 className="font-pixel break-keep text-3xl tracking-normal text-purple">
                 기본 위시리스트 만들기
               </h1>
-              <p className="text-sm leading-6 text-zinc-600">
+              <p className="text-sm leading-6 text-ink-subtle">
                 처음 공유할 공개 위시리스트의 기본 정보를 정합니다.
               </p>
             </div>
@@ -103,7 +103,7 @@ export default async function OnboardingPage({
                 />
               </Field>
 
-              <label className="flex items-start gap-2 text-sm leading-6 text-zinc-700">
+              <label className="flex items-start gap-2 text-sm leading-6 text-ink-mid">
                 <input
                   name="ageConfirmed"
                   type="checkbox"
@@ -112,7 +112,7 @@ export default async function OnboardingPage({
                 />
                 <span>
                   만 14세 이상입니다.{" "}
-                  <span className="text-zinc-500">
+                  <span className="text-ink-hint">
                     (만 14세 미만은 가입할 수 없어요)
                   </span>
                 </span>

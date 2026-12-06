@@ -20,10 +20,10 @@ export function AdminMetric({
 }) {
   return (
     <div className="min-w-0 px-3.5 py-3">
-      <p className="text-xs font-semibold text-zinc-500">{label}</p>
+      <p className="text-xs font-semibold text-ink-hint">{label}</p>
       <p className="mt-1 truncate text-xl font-extrabold text-ink">{value}</p>
       {detail ? (
-        <p className="mt-1 text-xs leading-5 text-zinc-500">{detail}</p>
+        <p className="mt-1 text-xs leading-5 text-ink-hint">{detail}</p>
       ) : null}
     </div>
   );
@@ -46,17 +46,17 @@ export function AdminField({
     <div className="space-y-2">
       <label
         htmlFor={htmlFor}
-        className="inline-flex items-center gap-1 text-sm font-semibold text-zinc-700"
+        className="inline-flex items-center gap-1 text-sm font-semibold text-ink-mid"
       >
         {label}
         {required ? (
-          <span aria-label="필수" className="text-rose-500">
+          <span aria-label="필수" className="text-required-mark">
             *
           </span>
         ) : null}
       </label>
       {children}
-      {hint ? <p className="text-xs leading-5 text-zinc-500">{hint}</p> : null}
+      {hint ? <p className="text-xs leading-5 text-ink-hint">{hint}</p> : null}
     </div>
   );
 }

@@ -158,7 +158,7 @@ Tailwind는 문서의 옛 클래스 문자열도 유틸로 뽑습니다. [global
 
 | 의미 토큰 | `:root` 값 | 유틸 다리 | 쓰는 곳 |
 | --- | --- | --- | --- |
-| `--addon-bg` | `#f9fafb` | `--color-addon-bg` | 설정 공개 주소의 `/wishlist/` 앞칸 면. 안쪽 input은 `bg-white` 그대로 |
+| `--addon-bg` | `#f9fafb` | `--color-addon-bg` | 설정 공개 주소의 `/wishlist/` 앞칸 면. 안쪽 input은 `bg-plain` |
 | `--placeholder-bg` | `#f4f4f3` | `--color-placeholder-bg` | 관리자 선물 목록에서 이미지가 없는 썸네일 |
 | `--mock-field-bg` | `#fafafa` | `--color-mock-field-bg` | 관리자 안내 그림의 가짜 링크 칸 |
 
@@ -166,9 +166,9 @@ Tailwind는 문서의 옛 클래스 문자열도 유틸로 뽑습니다. [global
 
 그대로 둔 hex: OG 이미지. 안내 대화상자 그림자는 `shadow-[5px_5px_0_var(--ink-deep)]`, `sm:shadow-[7px_7px_0_var(--ink-deep)]`입니다. `--ink-deep`는 `#111827`이고, `--ink`(`#171717`)와 다릅니다.
 
-## 이름만 바꾼 Tailwind 기본 색 (1단계)
+## 이름만 바꾼 Tailwind 기본 색 (1·2단계)
 
-2026-12-05에 Tailwind 기본 색(`white`, `black`, `zinc-*`)을 쓰던 공개·공통 화면 11곳과 공용 컴포넌트 37곳을 새 이름의 토큰으로 바꿨습니다. 코드 정리가 목적이라 화면은 바뀌지 않아야 합니다. 값은 설치된 `tailwindcss`(4.3.0)의 `theme.css`에 있는 그 색 값을 그대로 옮겼고(`white`·`black`은 `#fff`·`#000`), 투명도 수식(`/70`, `/45` 등)은 기존 유틸과 같은 `color-mix` 계산이 나옵니다. 온보딩(`app/onboarding`)과 관리자(`app/admin`) 파일은 2단계에서 같은 표로 바꿉니다.
+2026-12-05에 Tailwind 기본 색(`white`, `black`, `zinc-*`)을 쓰던 공개·공통 화면 11곳과 공용 컴포넌트 37곳을 새 이름의 토큰으로 바꿨습니다. 코드 정리가 목적이라 화면은 바뀌지 않아야 합니다. 값은 설치된 `tailwindcss`(4.3.0)의 `theme.css`에 있는 그 색 값을 그대로 옮겼고(`white`·`black`은 `#fff`·`#000`), 투명도 수식(`/70`, `/45` 등)은 기존 유틸과 같은 `color-mix` 계산이 나옵니다. 같은 날 2단계로 관리자(`app/admin`) 88곳과 온보딩(`app/onboarding`) 23곳도 같은 표로 바꿔서, `app`·`components`의 `.ts`·`.tsx`에 Tailwind 기본 색은 0곳입니다.
 
 공개 테마가 덮어쓰는 이름(`--surface`, `--ink`, `--ink-muted`, `--point` 등)은 쓰지 않았습니다. 새 변수는 모두 [globals.css](../../app/globals.css)의 `:root`에만 있고, `@theme inline`의 `--color-*` 다리가 그 `:root` 변수를 직접 가리킵니다. [public-themes.css](../../app/public-themes.css)는 이 이름들을 선언하지 않습니다. 같은 값이어도 `--ink-mid`는 `--ink-muted`와, `--plain`은 `--surface`와 합치지 않습니다. 테마가 덮어쓰면 화면이 바뀌기 때문입니다.
 
@@ -188,9 +188,28 @@ Tailwind는 문서의 옛 클래스 문자열도 유틸로 뽑습니다. [global
 
 `hover:bg-zinc-100`은 기존 `--muted-tint`(`#f4f4f5`)를 쓰지 않고 `--hover-tint`를 새로 만들었습니다. `zinc-100`의 `oklch(96.7% 0.001 286.375)`는 sRGB로 `(243.88, 243.88, 244.63)`이라 `#f4f4f5`와 8비트로 반올림하면 같아도 값 자체는 같지 않기 때문입니다. `--muted-tint`는 그대로 숨김 배지 면(`bg-muted-tint`)에만 씁니다.
 
+2단계에서 표에 없던 색은 같은 원칙(값은 `theme.css` 그대로, `:root`에만, 공개 테마가 덮어쓰는 이름 금지, 다리는 `:root` 변수를 직접 참조)으로 역할 이름의 토큰을 만들었습니다. 값이 정확히 같은 기존 토큰은 다시 썼습니다. `bg-white/90`·`hover:bg-white/70`은 `--plain`, `bg-black/45`는 `--scrim`, `text-white`는 `--on-dark`, `text-zinc-700`은 `--ink-mid`, `text-zinc-400`·`border-zinc-400`은 `--ink-placeholder`·`--line-focus`, `hover:bg-zinc-100`은 `--hover-tint`, `hover:text-zinc-800`은 `--ink-body`입니다. 값이 같아 보여도 `--tint-yellow`(`#fef3c7`)는 `yellow-200`이 아니고 `--muted-tint`는 `zinc-100`이 아니라서 쓰지 않았습니다.
+
+| 의미 토큰 | `:root` 값 | 원래 클래스 | 새 클래스 | 쓰는 곳 |
+| --- | --- | --- | --- | --- |
+| `--line-hover` | `oklch(87.1% 0.006 286.286)` (`zinc-300`) | `hover:border-zinc-300` | `hover:border-line-hover` | 관리자 탭 링크 hover 밑줄 |
+| `--ink-disabled` | `oklch(87.1% 0.006 286.286)` (`zinc-300`) | `text-zinc-300` | `text-ink-disabled` | 온보딩 달력의 비활성 날짜 |
+| `--focus-ring` | `oklch(87.1% 0.006 286.286)` (`zinc-300`) | `focus-visible:ring-zinc-300` | `focus-visible:ring-focus-ring` | 온보딩 달력 날짜의 포커스 링 |
+| `--dot-idle` | `oklch(87.1% 0.006 286.286)` (`zinc-300`) | `bg-zinc-300` | `bg-dot-idle` | 관리자 안내의 지나지 않은 단계 점 |
+| `--skeleton` | `oklch(92% 0.004 286.32)` (`zinc-200`) | `bg-zinc-200` | `bg-skeleton` | 관리자 로딩 막대 |
+| `--skeleton-soft` | `oklch(96.7% 0.001 286.375)` (`zinc-100`) | `bg-zinc-100` | `bg-skeleton-soft` | 관리자 로딩의 옅은 막대 |
+| `--today-bg` | `oklch(96.7% 0.001 286.375)` (`zinc-100`) | `bg-zinc-100` | `bg-today-bg` | 온보딩 달력의 오늘 날짜 면 |
+| `--hover-faint` | `oklch(98.5% 0 0)` (`zinc-50`) | `hover:bg-zinc-50` | `hover:bg-hover-faint` | 온보딩 생일 선택 버튼 hover |
+| `--required-mark` | `oklch(64.5% 0.246 16.439)` (`rose-500`) | `text-rose-500` | `text-required-mark` | 관리자 필수 표시 `*` |
+| `--heart-fill` | `oklch(71.2% 0.194 13.428)` (`rose-400`) | `fill-rose-400` | `fill-heart-fill` | 관리자 안내 그림의 하트 면 |
+| `--heart-line` | `oklch(64.5% 0.246 16.439)` (`rose-500`) | `text-rose-500` | `text-heart-line` | 관리자 안내 그림의 하트 선 |
+| `--mock-action-bg` | `oklch(94.5% 0.129 101.54)` (`yellow-200`) | `bg-yellow-200` | `bg-mock-action-bg` | 관리자 안내 그림의 가짜 버튼 |
+
+값이 같은 이름을 하나로 합치지 않은 것은 역할이 달라 나중에 따로 바뀔 수 있기 때문입니다(`--line-hover`·`--ink-disabled`·`--focus-ring`·`--dot-idle`, `--skeleton-soft`·`--today-bg`·`--hover-tint`, `--required-mark`·`--heart-line`).
+
 적용한 곳: 홈 [page.tsx](../../app/page.tsx), [공개 위시리스트](../../components/public-wishlist-view.tsx), [로딩](../../app/wishlist/%5Bslug%5D/loading.tsx), [오류](../../app/error.tsx), [푸터](../../components/site-footer.tsx)와 [Button](../../components/ui/button.tsx)·[Input](../../components/ui/input.tsx)·[Textarea](../../components/ui/textarea.tsx)·[Badge](../../components/ui/badge.tsx)·[Card](../../components/ui/card.tsx)·[AlertDialog](../../components/ui/alert-dialog.tsx)·[Dialog](../../components/ui/dialog.tsx)입니다. 선물 대체 그림의 흰 면과 푸터도 테마색이 아니라 `bg-plain`으로 두어 지금 모습 그대로입니다. 공용 컴포넌트의 변형(`admin`, `white`, `cta` 등)은 관리자·온보딩·홈이 쓰므로 관리자 화면도 같은 클래스를 받지만 값이 같아 겉모습은 그대로입니다.
 
-확인은 [Tailwind 유틸 계약](../../src/lib/design/tailwind-brand-utility.test.ts)의 `token name step 1`이 합니다. 새 변수가 `:root`에만 있고 값이 `theme.css`와 같은지, 다리가 그 변수를 가리키는지, 공개 테마 CSS에 선언이 없는지를 봅니다. Chrome이 있으면 `app/globals.css`를 dev·production으로 컴파일해 옛 클래스와 새 클래스의 계산 색(기본·hover·focus·placeholder, 투명도 포함)이 같은지 비교합니다.
+확인은 [Tailwind 유틸 계약](../../src/lib/design/tailwind-brand-utility.test.ts)의 `token name step 1`(1·2단계 쌍 모두)이 합니다. 새 변수가 `:root`에만 있고 값이 `theme.css`와 같은지, 다리가 그 변수를 가리키는지, 공개 테마 CSS에 선언이 없는지를 봅니다. Chrome이 있으면 `app/globals.css`를 dev·production으로 컴파일해 옛 클래스와 새 클래스의 계산 색(기본·hover·focus·placeholder, 투명도 포함)이 같은지 비교합니다.
 
 ## 타이포
 

@@ -93,10 +93,10 @@ describe("admin calm theme contract", () => {
     const source = readFileSync(adminLayoutPath, "utf8");
 
     expect(source).toContain('import Link from "next/link";');
-    expect(source).toContain('className="flex min-h-dvh bg-admin-bg font-sans text-zinc-800"');
+    expect(source).toContain('className="flex min-h-dvh bg-admin-bg font-sans text-ink-body"');
     expect(source).toContain("border-r border-line bg-admin-subtle");
     expect(source).toContain("sticky top-0 z-10 flex min-h-12");
-    expect(source).toContain("border-b border-line bg-white/90");
+    expect(source).toContain("border-b border-line bg-plain/90");
     expect(source).toContain("backdrop-blur");
     expect(source).toContain("shadow-header-line");
     expect(source).toContain("px-4 py-2");
@@ -152,7 +152,7 @@ describe("admin calm theme contract", () => {
     expect(navSource).toContain("shrink-0 whitespace-nowrap");
     expect(navSource).toContain("border-b-2");
     expect(navSource).toContain("border-ink text-ink");
-    expect(navSource).toContain("border-transparent text-zinc-500");
+    expect(navSource).toContain("border-transparent text-ink-hint");
     expect(layoutSource).not.toContain("theme-page");
     expect(layoutSource).not.toContain("pub-card");
     expect(layoutSource).not.toContain("pub-btn");

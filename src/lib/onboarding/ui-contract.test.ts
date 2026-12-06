@@ -47,7 +47,7 @@ describe("onboarding UI contract", () => {
     expect(source).toContain('variant="pixel"');
     expect(source).toContain('surface="paper"');
     expect(source).toContain('shadow="lg"');
-    expect(source).toContain("text-zinc-600");
+    expect(source).toContain("text-ink-subtle");
     expect(source).toContain('variant="onboarding"');
     expect(inputVariants({ variant: "onboarding" })).toContain("focus:border-line-focus");
     expect(inputVariants({ variant: "onboarding" })).toContain("placeholder:text-ink-placeholder");
@@ -78,11 +78,11 @@ describe("onboarding UI contract", () => {
     const source = readSource(birthdayPickerPath);
 
     expect(source).toContain(
-      "h-11 w-full justify-between rounded-md border border-line bg-white px-3 text-sm text-ink hover:bg-zinc-50",
+      "h-11 w-full justify-between rounded-md border border-line bg-plain px-3 text-sm text-ink hover:bg-hover-faint",
     );
-    expect(source).toContain('!selected && "text-zinc-500"');
+    expect(source).toContain('!selected && "text-ink-hint"');
     expect(source).toContain(
-      'className="w-auto rounded-md border border-line bg-white p-3 shadow-xs"',
+      'className="w-auto rounded-md border border-line bg-plain p-3 shadow-xs"',
     );
     expect(source).toContain('labelYearDropdown: () => "연도 선택"');
     expect(source).toContain('labelMonthDropdown: () => "월 선택"');
@@ -97,7 +97,7 @@ describe("onboarding UI contract", () => {
     expect(source).toContain("classNames={{");
     expect(source).toContain('caption_label: "text-sm font-semibold text-ink"');
     expect(source).toContain("day_button:");
-    expect(source).toContain("rounded-md text-sm text-ink hover:bg-zinc-100");
+    expect(source).toContain("rounded-md text-sm text-ink hover:bg-hover-tint");
     expect(source).toContain("생일을 선택하세요");
     expect(source).toContain("선택 해제");
     expect(source).not.toContain('border-[#d1d5db]');

@@ -60,7 +60,7 @@ export function LinkAutofillButton() {
       onClick={handleClick}
       disabled={loading}
       variant="admin-outline"
-      className="h-10 shrink-0 text-zinc-700"
+      className="h-10 shrink-0 text-ink-mid"
     >
       {loading ? "불러오는 중…" : "정보 불러오기"}
     </Button>

@@ -108,7 +108,7 @@ export default async function AdminPage() {
 
       <Card variant="admin" className="flex flex-col gap-2 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-zinc-500">내 공개 주소</p>
+          <p className="text-xs font-semibold text-ink-hint">내 공개 주소</p>
           <p className="mt-1 truncate text-sm font-semibold text-ink">
             /wishlist/{wishesResult.wishlist.slug}
           </p>
@@ -207,10 +207,10 @@ function DashboardQueue({
         ) : (
           <div className="p-4">
             <p className="text-sm font-semibold text-ink">{emptyTitle}</p>
-            <p className="mt-1 text-sm leading-6 text-zinc-600">{emptyDescription}</p>
+            <p className="mt-1 text-sm leading-6 text-ink-subtle">{emptyDescription}</p>
             <Link
               href={emptyActionHref}
-              className="mt-3 inline-flex h-8 items-center rounded-md border border-line bg-admin-subtle px-3 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100"
+              className="mt-3 inline-flex h-8 items-center rounded-md border border-line bg-admin-subtle px-3 text-xs font-semibold text-ink-mid transition-colors hover:bg-hover-tint"
             >
               {emptyActionLabel}
             </Link>
@@ -238,14 +238,14 @@ function DashboardQueueRow({
         <div className="flex min-w-0 items-center gap-2">
           <p className="truncate text-sm font-semibold text-ink">{label}</p>
           {statusLabel ? (
-            <span className="shrink-0 text-xs font-bold text-zinc-500">
+            <span className="shrink-0 text-xs font-bold text-ink-hint">
               {statusLabel}
             </span>
           ) : null}
         </div>
-        <p className="mt-0.5 truncate text-xs text-zinc-500">{meta}</p>
+        <p className="mt-0.5 truncate text-xs text-ink-hint">{meta}</p>
       </div>
-      <span className="text-xs font-semibold text-zinc-400">{value}</span>
+      <span className="text-xs font-semibold text-ink-placeholder">{value}</span>
     </div>
   );
 }

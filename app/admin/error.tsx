@@ -16,12 +16,12 @@ export default function AdminError({
 
   return (
     <section className="grid min-h-[50vh] place-items-center">
-      <div className="w-full max-w-md rounded-md border border-line bg-white px-5 py-6 text-center">
-        <p className="text-xs font-semibold text-zinc-500">오류</p>
+      <div className="w-full max-w-md rounded-md border border-line bg-plain px-5 py-6 text-center">
+        <p className="text-xs font-semibold text-ink-hint">오류</p>
         <h2 className="mt-2 text-lg font-extrabold text-ink">
           데이터를 불러오지 못했어요
         </h2>
-        <p className="mt-2 text-sm font-semibold text-zinc-500">
+        <p className="mt-2 text-sm font-semibold text-ink-hint">
           일시적인 오류예요. 잠시 후 다시 시도해주세요.
         </p>
         <Button

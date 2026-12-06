@@ -16,7 +16,7 @@ export function PrivateShareNotice({
   }
 
   return (
-    <p className="mt-1 text-xs font-semibold text-zinc-500">
+    <p className="mt-1 text-xs font-semibold text-ink-hint">
       {ADMIN_COPY.privateShareNotice}
     </p>
   );

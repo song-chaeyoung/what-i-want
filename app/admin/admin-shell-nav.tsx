@@ -75,8 +75,8 @@ export function AdminShellNav({
               className={[
                 "flex items-center gap-2.5 rounded-md px-2.5 py-2.5 text-left text-nav font-semibold transition-colors",
                 isActive
-                  ? "bg-white text-ink shadow-sm ring-1 ring-line"
-                  : "text-zinc-600 hover:bg-white/70 hover:text-ink",
+                  ? "bg-plain text-ink shadow-sm ring-1 ring-line"
+                  : "text-ink-subtle hover:bg-plain/70 hover:text-ink",
               ].join(" ")}
             >
               <Icon aria-hidden="true" className="size-4 shrink-0" />
@@ -109,7 +109,7 @@ export function AdminShellNav({
                 "items-center gap-1.5",
                 isActive
                   ? "border-ink text-ink"
-                  : "border-transparent text-zinc-500 hover:border-zinc-300 hover:text-zinc-800",
+                  : "border-transparent text-ink-hint hover:border-line-hover hover:text-ink-body",
               ].join(" ")}
             >
               <Icon aria-hidden="true" className="size-3.5 shrink-0" />
@@ -139,7 +139,7 @@ function AdminGuideLink({ variant }: { variant: "mobile" | "desktop" }) {
       <Link
         href={href}
         scroll={false}
-        className="flex items-center gap-2.5 rounded-md px-2.5 py-2.5 text-left text-nav font-semibold text-zinc-600 transition-colors hover:bg-white/70 hover:text-ink"
+        className="flex items-center gap-2.5 rounded-md px-2.5 py-2.5 text-left text-nav font-semibold text-ink-subtle transition-colors hover:bg-plain/70 hover:text-ink"
       >
         <Icon aria-hidden="true" className="size-4 shrink-0" />
         {adminGuideItem.label}
@@ -151,7 +151,7 @@ function AdminGuideLink({ variant }: { variant: "mobile" | "desktop" }) {
     <Link
       href={href}
       scroll={false}
-      className="flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-0 py-2.5 text-tab font-semibold text-zinc-500 transition-colors hover:border-zinc-300 hover:text-zinc-800"
+      className="flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-0 py-2.5 text-tab font-semibold text-ink-hint transition-colors hover:border-line-hover hover:text-ink-body"
     >
       <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       {adminGuideItem.label}

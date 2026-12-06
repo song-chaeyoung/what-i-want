@@ -447,6 +447,25 @@ const tokenNameStep1Pairs = [
   ["placeholder:text-zinc-400", "placeholder:text-ink-placeholder", "color", "placeholder"],
   ["focus:border-zinc-400", "focus:border-line-focus", "borderTopColor", "focus"],
   ["hover:bg-zinc-100", "hover:bg-hover-tint", "backgroundColor", "hover"],
+  // 2단계(관리자·온보딩). 표 밖 색은 새 토큰, 같은 값은 1단계 토큰을 다시 쓴다.
+  ["bg-white/90", "bg-plain/90", "backgroundColor", "base"],
+  ["hover:bg-white/70", "hover:bg-plain/70", "backgroundColor", "hover"],
+  ["text-zinc-700", "text-ink-mid", "color", "base"],
+  ["text-zinc-400", "text-ink-placeholder", "color", "base"],
+  ["hover:text-zinc-800", "hover:text-ink-body", "color", "hover"],
+  ["focus-within:border-zinc-400", "focus-within:border-line-focus", "borderTopColor", "focus"],
+  ["hover:border-zinc-300", "hover:border-line-hover", "borderTopColor", "hover"],
+  ["text-zinc-300", "text-ink-disabled", "color", "base"],
+  ["focus-visible:ring-zinc-300", "focus-visible:ring-focus-ring", "boxShadow", "focus"],
+  ["bg-zinc-300", "bg-dot-idle", "backgroundColor", "base"],
+  ["bg-zinc-200", "bg-skeleton", "backgroundColor", "base"],
+  ["bg-zinc-100", "bg-skeleton-soft", "backgroundColor", "base"],
+  ["bg-zinc-100", "bg-today-bg", "backgroundColor", "base"],
+  ["hover:bg-zinc-50", "hover:bg-hover-faint", "backgroundColor", "hover"],
+  ["text-rose-500", "text-required-mark", "color", "base"],
+  ["text-rose-500", "text-heart-line", "color", "base"],
+  ["fill-rose-400", "fill-heart-fill", "fill", "base"],
+  ["bg-yellow-200", "bg-mock-action-bg", "backgroundColor", "base"],
 ] as const;
 
 const tokenNameStep1Tokens = {
@@ -461,6 +480,18 @@ const tokenNameStep1Tokens = {
   "--ink-placeholder": "oklch(70.5% 0.015 286.067)",
   "--line-focus": "oklch(70.5% 0.015 286.067)",
   "--hover-tint": "oklch(96.7% 0.001 286.375)",
+  "--line-hover": "oklch(87.1% 0.006 286.286)",
+  "--ink-disabled": "oklch(87.1% 0.006 286.286)",
+  "--focus-ring": "oklch(87.1% 0.006 286.286)",
+  "--dot-idle": "oklch(87.1% 0.006 286.286)",
+  "--skeleton": "oklch(92% 0.004 286.32)",
+  "--skeleton-soft": "oklch(96.7% 0.001 286.375)",
+  "--today-bg": "oklch(96.7% 0.001 286.375)",
+  "--hover-faint": "oklch(98.5% 0 0)",
+  "--required-mark": "oklch(64.5% 0.246 16.439)",
+  "--heart-fill": "oklch(71.2% 0.194 13.428)",
+  "--heart-line": "oklch(64.5% 0.246 16.439)",
+  "--mock-action-bg": "oklch(94.5% 0.129 101.54)",
 } as const;
 
 describe("token name step 1", () => {
@@ -479,7 +510,13 @@ describe("token name step 1", () => {
     }
 
     for (const [name, value] of [
+      ["--color-zinc-50", "oklch(98.5% 0 0)"],
       ["--color-zinc-100", "oklch(96.7% 0.001 286.375)"],
+      ["--color-zinc-200", "oklch(92% 0.004 286.32)"],
+      ["--color-zinc-300", "oklch(87.1% 0.006 286.286)"],
+      ["--color-rose-400", "oklch(71.2% 0.194 13.428)"],
+      ["--color-rose-500", "oklch(64.5% 0.246 16.439)"],
+      ["--color-yellow-200", "oklch(94.5% 0.129 101.54)"],
       ["--color-zinc-400", "oklch(70.5% 0.015 286.067)"],
       ["--color-zinc-500", "oklch(55.2% 0.016 285.938)"],
       ["--color-zinc-600", "oklch(44.2% 0.017 285.786)"],
@@ -515,7 +552,7 @@ describe("token name step 1", () => {
               [legacy, next].map((className, side) => {
                 const tag = state === "placeholder" ? "input" : "button";
                 const placeholder = state === "placeholder" ? ' placeholder="x"' : "";
-                return `<${tag} class="${className} border" style="display:block;width:80px;height:30px"${placeholder} data-pair="${index}" data-side="${side}"></${tag}>`;
+                return `<${tag} class="${className} border ring-2" style="display:block;width:80px;height:30px"${placeholder} data-pair="${index}" data-side="${side}"></${tag}>`;
               }),
             )
             .join("");
@@ -551,6 +588,7 @@ describe("token name step 1", () => {
 
             expect(after, `${label} ${legacy} -> ${next}`).toBe(before);
             expect(after, `${label} ${next} is not transparent`).not.toBe("rgba(0, 0, 0, 0)");
+            expect(after, `${label} ${next} has a value`).not.toBe("none");
           }
         }
       } finally {
