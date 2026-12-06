@@ -56,6 +56,7 @@
   --ink-subtle: oklch(44.2% 0.017 285.786);
   --ink-hint: oklch(55.2% 0.016 285.938);
   --ink-placeholder: oklch(70.5% 0.015 286.067);
+  --ink-quiet: oklch(70.5% 0.015 286.067);
   --line-focus: oklch(70.5% 0.015 286.067);
   --hover-tint: oklch(96.7% 0.001 286.375);
   /* 2단계. 관리자·온보딩에서 옮긴 값. 이 역시 :root 전용이다. */
@@ -181,6 +182,7 @@
   --color-ink-subtle: var(--ink-subtle);
   --color-ink-hint: var(--ink-hint);
   --color-ink-placeholder: var(--ink-placeholder);
+  --color-ink-quiet: var(--ink-quiet);
   --color-line-focus: var(--line-focus);
   --color-hover-tint: var(--hover-tint);
   --color-line-hover: var(--line-hover);

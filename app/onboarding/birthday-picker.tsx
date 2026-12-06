@@ -162,7 +162,7 @@ export function BirthdayPicker({
                 "rounded-md text-sm text-ink hover:bg-hover-tint focus-visible:ring-2 focus-visible:ring-focus-ring data-[selected-single=true]:bg-ink data-[selected-single=true]:text-on-dark",
               today: "rounded-md bg-today-bg text-ink",
               selected: "rounded-md bg-ink text-on-dark",
-              outside: "text-ink-placeholder",
+              outside: "text-ink-quiet",
               disabled: "text-ink-disabled opacity-50",
             }}
           />

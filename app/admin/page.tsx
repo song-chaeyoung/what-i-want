@@ -245,7 +245,7 @@ function DashboardQueueRow({
         </div>
         <p className="mt-0.5 truncate text-xs text-ink-hint">{meta}</p>
       </div>
-      <span className="text-xs font-semibold text-ink-placeholder">{value}</span>
+      <span className="text-xs font-semibold text-ink-quiet">{value}</span>
     </div>
   );
 }

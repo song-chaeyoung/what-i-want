@@ -113,7 +113,7 @@ export default async function AdminWishesPage({
             }`}
           >
             전체
-            <span className="text-xs font-medium text-ink-placeholder">
+            <span className="text-xs font-medium text-ink-quiet">
               {result.items.length}
             </span>
           </Link>
@@ -128,7 +128,7 @@ export default async function AdminWishesPage({
               }`}
             >
               {getWishStatusLabel(status)}
-              <span className="text-xs font-medium text-ink-placeholder">
+              <span className="text-xs font-medium text-ink-quiet">
                 {statusCounts[status]}
               </span>
             </Link>

@@ -68,7 +68,7 @@ async function AdminShell({ children }: AdminLayoutProps) {
               {BRAND_NAME}
             </span>
           </Link>
-          <h1 className="mt-1 text-xs font-medium text-ink-placeholder">
+          <h1 className="mt-1 text-xs font-medium text-ink-quiet">
             위시리스트 관리
           </h1>
         </div>
@@ -161,7 +161,7 @@ function AdminShellSkeleton() {
               {BRAND_NAME}
             </span>
           </Link>
-          <h1 className="mt-1 text-xs font-medium text-ink-placeholder">
+          <h1 className="mt-1 text-xs font-medium text-ink-quiet">
             위시리스트 관리
           </h1>
         </div>

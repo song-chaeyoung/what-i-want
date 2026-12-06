@@ -188,10 +188,11 @@ Tailwind는 문서의 옛 클래스 문자열도 유틸로 뽑습니다. [global
 
 `hover:bg-zinc-100`은 기존 `--muted-tint`(`#f4f4f5`)를 쓰지 않고 `--hover-tint`를 새로 만들었습니다. `zinc-100`의 `oklch(96.7% 0.001 286.375)`는 sRGB로 `(243.88, 243.88, 244.63)`이라 `#f4f4f5`와 8비트로 반올림하면 같아도 값 자체는 같지 않기 때문입니다. `--muted-tint`는 그대로 숨김 배지 면(`bg-muted-tint`)에만 씁니다.
 
-2단계에서 표에 없던 색은 같은 원칙(값은 `theme.css` 그대로, `:root`에만, 공개 테마가 덮어쓰는 이름 금지, 다리는 `:root` 변수를 직접 참조)으로 역할 이름의 토큰을 만들었습니다. 값이 정확히 같은 기존 토큰은 다시 썼습니다. `bg-white/90`·`hover:bg-white/70`은 `--plain`, `bg-black/45`는 `--scrim`, `text-white`는 `--on-dark`, `text-zinc-700`은 `--ink-mid`, `text-zinc-400`·`border-zinc-400`은 `--ink-placeholder`·`--line-focus`, `hover:bg-zinc-100`은 `--hover-tint`, `hover:text-zinc-800`은 `--ink-body`입니다. 값이 같아 보여도 `--tint-yellow`(`#fef3c7`)는 `yellow-200`이 아니고 `--muted-tint`는 `zinc-100`이 아니라서 쓰지 않았습니다.
+2단계에서 표에 없던 색은 같은 원칙(값은 `theme.css` 그대로, `:root`에만, 공개 테마가 덮어쓰는 이름 금지, 다리는 `:root` 변수를 직접 참조)으로 역할 이름의 토큰을 만들었습니다. 값이 정확히 같은 기존 토큰은 다시 썼습니다. `bg-white/90`·`hover:bg-white/70`은 `--plain`, `bg-black/45`는 `--scrim`, `text-white`는 `--on-dark`, `text-zinc-700`은 `--ink-mid`, `focus-within:border-zinc-400`은 `--line-focus`, `hover:bg-zinc-100`은 `--hover-tint`, `hover:text-zinc-800`은 `--ink-body`입니다. 값이 같아 보여도 `--tint-yellow`(`#fef3c7`)는 `yellow-200`이 아니고 `--muted-tint`는 `zinc-100`이 아니라서 쓰지 않았습니다.
 
 | 의미 토큰 | `:root` 값 | 원래 클래스 | 새 클래스 | 쓰는 곳 |
 | --- | --- | --- | --- | --- |
+| `--ink-quiet` | `oklch(70.5% 0.015 286.067)` (`zinc-400`) | `text-zinc-400`(placeholder가 아닌 일반 글자) | `text-ink-quiet` | 관리자 탭 개수·사이드바 제목·요약 값, 온보딩 달력의 달 밖 날짜. `--ink-placeholder`와 값이 같아도 placeholder·숨김 점과 역할이 달라 따로 둠 |
 | `--line-hover` | `oklch(87.1% 0.006 286.286)` (`zinc-300`) | `hover:border-zinc-300` | `hover:border-line-hover` | 관리자 탭 링크 hover 밑줄 |
 | `--ink-disabled` | `oklch(87.1% 0.006 286.286)` (`zinc-300`) | `text-zinc-300` | `text-ink-disabled` | 온보딩 달력의 비활성 날짜 |
 | `--focus-ring` | `oklch(87.1% 0.006 286.286)` (`zinc-300`) | `focus-visible:ring-zinc-300` | `focus-visible:ring-focus-ring` | 온보딩 달력 날짜의 포커스 링 |
@@ -205,7 +206,7 @@ Tailwind는 문서의 옛 클래스 문자열도 유틸로 뽑습니다. [global
 | `--heart-line` | `oklch(64.5% 0.246 16.439)` (`rose-500`) | `text-rose-500` | `text-heart-line` | 관리자 안내 그림의 하트 선 |
 | `--mock-action-bg` | `oklch(94.5% 0.129 101.54)` (`yellow-200`) | `bg-yellow-200` | `bg-mock-action-bg` | 관리자 안내 그림의 가짜 버튼 |
 
-값이 같은 이름을 하나로 합치지 않은 것은 역할이 달라 나중에 따로 바뀔 수 있기 때문입니다(`--line-hover`·`--ink-disabled`·`--focus-ring`·`--dot-idle`, `--skeleton-soft`·`--today-bg`·`--hover-tint`, `--required-mark`·`--heart-line`).
+값이 같은 이름을 하나로 합치지 않은 것은 역할이 달라 나중에 따로 바뀔 수 있기 때문입니다(`--ink-placeholder`·`--ink-quiet`·`--line-focus`, `--line-hover`·`--ink-disabled`·`--focus-ring`·`--dot-idle`, `--skeleton-soft`·`--today-bg`·`--hover-tint`, `--required-mark`·`--heart-line`).
 
 적용한 곳: 홈 [page.tsx](../../app/page.tsx), [공개 위시리스트](../../components/public-wishlist-view.tsx), [로딩](../../app/wishlist/%5Bslug%5D/loading.tsx), [오류](../../app/error.tsx), [푸터](../../components/site-footer.tsx)와 [Button](../../components/ui/button.tsx)·[Input](../../components/ui/input.tsx)·[Textarea](../../components/ui/textarea.tsx)·[Badge](../../components/ui/badge.tsx)·[Card](../../components/ui/card.tsx)·[AlertDialog](../../components/ui/alert-dialog.tsx)·[Dialog](../../components/ui/dialog.tsx)입니다. 선물 대체 그림의 흰 면과 푸터도 테마색이 아니라 `bg-plain`으로 두어 지금 모습 그대로입니다. 공용 컴포넌트의 변형(`admin`, `white`, `cta` 등)은 관리자·온보딩·홈이 쓰므로 관리자 화면도 같은 클래스를 받지만 값이 같아 겉모습은 그대로입니다.
 
