@@ -15,7 +15,10 @@ const viewports = [
 ] as const;
 
 for (const viewport of viewports) {
-  test(`home steps stay fully visible at ${viewport.name}`, async ({ page, baseURL }) => {
+  test(`home steps stay fully visible at ${viewport.name}`, async ({ page, baseURL }, testInfo) => {
+    // 이 테스트는 직접 화면 너비(320/390/1280px)를 정해서 돌리므로 프로젝트와 상관없이 결과가 같다.
+    // 같은 검사를 두 번 돌리지 않도록 desktop 프로젝트에서만 실행한다.
+    test.skip(testInfo.project.name !== "desktop", "자체 viewport를 쓰는 테스트라 desktop 프로젝트에서만 실행한다");
     const defaultFontSize =
       viewport.fontSize === "150%" ? 24 : viewport.fontSize === "200%" ? 32 : null;
     const browser = defaultFontSize

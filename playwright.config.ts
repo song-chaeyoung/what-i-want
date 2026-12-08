@@ -19,7 +19,14 @@ export default defineConfig({
   },
   projects: [
     {
-      name: "chromium",
+      // 친구들은 공유 링크를 주로 휴대폰으로 열기 때문에 모바일을 기본(첫 번째) 프로젝트로 둔다.
+      // Pixel 7(Chromium 기반)에서 너비만 390px로 바꾼다. 실제 휴대폰 화면에 더 가깝게 하려는 선택이다. (채영님 결정, 2026-12-08)
+      name: "mobile",
+      use: { ...devices["Pixel 7"], viewport: { width: 390, height: 839 } },
+    },
+    {
+      // 관리자 화면은 데스크톱에서도 쓰므로 데스크톱도 함께 확인한다.
+      name: "desktop",
       use: { ...devices["Desktop Chrome"] },
     },
   ],

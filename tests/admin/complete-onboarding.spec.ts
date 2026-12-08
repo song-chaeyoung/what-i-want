@@ -4,6 +4,7 @@
 import { eq } from "drizzle-orm";
 import { profiles, wishlists } from "@/src/lib/db/schema";
 import { test, expect } from "../fixtures/admin";
+import { adminMenu } from "../support/admin-menu";
 
 test.describe("Onboarding", () => {
   test("Complete Onboarding", async ({
@@ -11,7 +12,7 @@ test.describe("Onboarding", () => {
     seedAdmin,
     signIn,
     e2eDb,
-  }) => {
+  }, testInfo) => {
     // 1. [사전 조건] `seedAdmin({ onboarded: false, displayName: "소셜 이름" })`, `signIn(admin)`. `/onboarding` 으로 이동해 제목이 보일 때까지 기다립니다.
     const admin = await seedAdmin({
       onboarded: false,
@@ -72,12 +73,19 @@ test.describe("Onboarding", () => {
     // expect: URL 이 `/admin` 이 된다(timeout 30초).
     await expect(page).toHaveURL(/\/admin$/, { timeout: 30_000 });
 
-    // expect: 사이드바 링크 `홈`(exact)이 `aria-current="page"` 이고 계정 이메일 `admin.email` 이 보인다.
-    const sidebar = page.getByRole("complementary");
+    // expect: 메뉴 링크 `홈`(exact)이 `aria-current="page"` 이다.
+    // 데스크톱은 사이드바 메뉴, 모바일은 상단 탭 메뉴가 보인다.
     await expect(
-      sidebar.getByRole("link", { name: "홈", exact: true }),
+      adminMenu(page).getByRole("link", { name: "홈", exact: true }),
     ).toHaveAttribute("aria-current", "page");
-    await expect(sidebar.getByText(admin.email)).toBeVisible();
+
+    // expect: 계정 이메일 `admin.email` 이 보인다.
+    // 이메일은 데스크톱 사이드바(`md` 이상)에만 있고 모바일 화면에는 표시하지 않는다.
+    if (testInfo.project.name === "desktop") {
+      await expect(
+        page.getByRole("complementary").getByText(admin.email),
+      ).toBeVisible();
+    }
 
     // expect: 첫 진입 안내 모달(`dialog`)이 없다(`signIn` 이 꺼 둠).
     await expect(page.getByRole("dialog")).toHaveCount(0);
