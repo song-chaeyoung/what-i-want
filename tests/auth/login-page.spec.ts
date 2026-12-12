@@ -52,10 +52,20 @@ test.describe("Login Page", () => {
     await page.goto("/login");
     await expect(page).toHaveURL(/\/admin$/, { timeout: 30_000 });
 
+    // 최종 URL만 보면 `/admin` 레이아웃이 온보딩 전 사용자를 다시 `/onboarding`으로 보내서
+    // 로그인 화면이 `/admin`으로 잘못 보내도 가려진다. 페이지의 redirect는 307이 아니라 응답 안의
+    // 리다이렉트 지시로 오므로, 브라우저가 `/admin`을 한 번도 요청하지 않았는지를 본다.
     await context.clearCookies();
     const pending = await seedAdmin({ onboarded: false });
     await signIn(pending);
+    const requestedPaths: string[] = [];
+    page.on("request", (request) => {
+      if (request.isNavigationRequest()) {
+        requestedPaths.push(new URL(request.url()).pathname);
+      }
+    });
     await page.goto("/login");
     await expect(page).toHaveURL(/\/onboarding$/, { timeout: 30_000 });
+    expect(requestedPaths).not.toContain("/admin");
   });
 });
