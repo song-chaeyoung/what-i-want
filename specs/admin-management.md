@@ -85,6 +85,7 @@
 26. Cancel Withdraw Account
 27. Withdraw Account
 28. Underage Confirm Accept Deletes Account
+29. Hiding A Funded Message Updates The Public Amount
 
 (아래 "Test Scenarios" 는 묶음 번호 `N.M` 을 씁니다. 1.x 로그인 경계, 2.x 온보딩, 3.x 선물, 4.x 메시지, 5.x 권한, 6.x 관리자 홈 공유, 7.x 계좌 삭제, 8.x 회원 탈퇴입니다.)
 
@@ -421,6 +422,24 @@
     - expect: 배지가 없다(서버 집계도 0, 탐색에서 `/admin` 으로 이동해 확인).
   7. [e2eDb 변경] 새 메시지를 넣습니다: `e2eDb.insert(messages).values({ wishlistId: admin.wishlistId, senderName: "최친구", body: "늦었지만 축하해", createdAt: new Date() })`. 그 뒤 페이지를 새로고침합니다.
     - expect: 배지 `새 메시지 1개` 가 보인다.
+
+#### 4.5. Hiding A Funded Message Updates The Public Amount
+
+**File:** `tests/admin/hidden-message-public-amount.spec.ts`
+
+공개 페이지는 메시지 본문을 보여 주지 않지만, 후원 메시지를 숨기면 그 금액이 선물의 모인 금액에서 빠지고 이 금액은 공개 카드에 보입니다. 공개 페이지는 300초 캐시(`src/lib/public-wishlist/cache.ts`)를 쓰므로, 숨김·복구 경로(`app/api/admin/messages/[id]/route.ts`)가 캐시를 비우지 않으면 친구들에게 예전 금액이 보입니다.
+
+**Steps:**
+  1. [사전 조건] `const admin = await seedAdmin({ items: [ { title: "무선 이어폰", targetAmount: 100_000, fundedAmount: 40_000 } ], messages: [ { senderName: "이친구", body: "이어폰에 보태요", wishItemIndex: 0, amount: 10_000 } ] })`, `await signIn(admin)`. 공개 페이지 `/wishlist/${admin.slug}` 로 먼저 이동해 레벨 1 제목 `E2E 관리자님의 위시리스트` 를 기다립니다(timeout 30초). 이 방문으로 캐시를 채운 상태에서 반영 여부를 봅니다.
+    - expect: 카드 `무선 이어폰` 에 `₩40,000` 이 보인다.
+  2. `/admin/messages` 로 이동해 행 `이어폰에 보태요` 의 `숨기기` 를 누르고 확인 창의 `숨기기` 를 누릅니다.
+    - expect: 토스트 `메시지를 숨겼어요.` 가 보인다.
+  3. 공개 페이지로 다시 이동합니다.
+    - expect: 카드에 `₩30,000` 이 보인다(숨긴 후원 금액 10,000원이 빠짐).
+  4. `/admin/messages?filter=hidden` 으로 이동해 행 `이어폰에 보태요` 의 `숨김 해제` 를 누릅니다.
+    - expect: 토스트 `메시지를 복구했어요.` 가 보인다.
+  5. 공개 페이지로 다시 이동합니다.
+    - expect: 카드에 `₩40,000` 이 다시 보인다.
 
 ### 5. Cross Account Access
 

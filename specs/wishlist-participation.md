@@ -10,7 +10,8 @@
 - 페이지 소스: `app/wishlist/[slug]/page.tsx` -> `components/public-wishlist-view.tsx`(렌더링), `components/public-wishlist-toast-events.tsx`(토스트·계좌 모달), `app/wishlist/[slug]/actions.ts`(서버 액션), `app/wishlist/[slug]/not-found.tsx`, `app/wishlist/[slug]/loading.tsx`. 문구 기준은 `src/lib/design/copy.ts` 의 `PUBLIC_WISHLIST_COPY` 입니다.
 - 동작 방식: 페이지는 서버에서 DB 를 읽고(`unstable_cache` 300초, slug 키), 폼 제출은 서버 액션이 DB 에 바로 쓴 뒤 `?sent=message|funding` 또는 `?error=<code>` 로 리다이렉트합니다. 클라이언트가 토스트(sonner)를 띄우고 `router.replace` 로 쿼리를 지웁니다. `page.route()` 로 가로챌 수 없으므로 데이터는 `seedWishlist` 로만 제어하고, 저장 여부는 fixture `e2eDb`(drizzle)로 DB 를 직접 조회해 확인합니다.
 - baseURL: `http://localhost:3200` (`playwright.config.ts`, project: chromium only). 시드 파일은 탐색용 `tests/wishlist/seed.spec.ts` 이며, **각 테스트는 이 위시리스트를 재사용하지 않고 자기 `seedWishlist({...})` 로 새 위시리스트(새 slug)를 만듭니다.** 생일(profile)은 seed 하지 않습니다(생일 배지 없음). 모든 테스트 파일은 `tests/wishlist/` 아래에 두고 `import { test, expect } from "../fixtures/wishlist"` 를 사용합니다(시나리오 3 은 seed 가 필요 없음).
-- 범위 밖(이 계획에 넣지 않음): `wish_not_found`, `client_request_conflict`, 500자 초과 메시지, 음수·소수 금액, 생일 배지, `/admin`, 로그인/OAuth, 공유 버튼, 계좌번호 복사.
+- 범위 밖(이 계획에 넣지 않음): 500자 초과 메시지, 음수·소수 금액, 생일 배지, `/admin`, 로그인/OAuth, 공유 버튼, 계좌번호 복사.
+- `wish_not_found`·`client_request_conflict` 는 화면에서 만들 수 없어(화면에 없는 선물, 같은 요청 id 재사용) 시나리오 11·12 에서 공개 참여 API `/api/public/wishlists/[slug]/participation` 에 JSON 으로 직접 보내 확인합니다. 이 API 와 화면의 서버 액션은 같은 `submitPublicParticipation` 을 씁니다. 화면 크기와 상관없는 응답 검사라 mobile 프로젝트에서만 돕니다.
 - 탐색은 실제 dev 서버에서 메시지·후원 제출을 해보며 진행했습니다. 단, 탐색 중에는 DB 를 볼 수 없었으므로 **DB 단언(e2eDb)은 코드(`src/lib/public-participation/*`) 근거**이며, 이를 각 시나리오에 표시했습니다.
 
 ## 탐색으로 확인한 실제 렌더링 데이터 (탐색용 seed)
@@ -78,6 +79,8 @@
 8. Funding Invalid Amount (100000001)
 9. Funding Paused Item
 10. Submission Rate Limit (6번째 제출)
+11. Participation API Boundaries (비공개 위시리스트·숨긴 선물·다른 위시리스트 선물, API 직접 요청)
+12. Participation Duplicate Request (같은 `clientRequestId` 재전송, API 직접 요청)
 
 (아래 "Test Scenarios" 의 소제목 번호는 시나리오 번호와 같고, `N.1` 이 시나리오 N 입니다.)
 
@@ -375,3 +378,37 @@
   4. [e2eDb 조회, 코드 근거] 오류 토스트가 보인 직후 `messages`(`wishlistId`), `funding_logs`(`wishItemId = items[0].id`), `wish_items`(`id = items[0].id`)를 조회합니다.
     - expect: `messages` 가 정확히 5행이다 (6번째 `제한 테스트 메시지 6` 은 저장되지 않음. body 목록이 `제한 테스트 메시지 1` ~ `5` 와 일치).
     - expect: `funding_logs` 가 0행이고 `wish_items.funded_amount` 가 `30000` 그대로이다.
+
+### 11. Participation API Boundaries
+
+**Seed:** `tests/wishlist/seed.spec.ts`
+
+#### 11.1. Participation API Boundaries
+
+**File:** `tests/wishlist/participation-api-boundaries.spec.ts`
+
+**Steps:**
+  1. [사전 조건] 위시리스트 3개를 만듭니다: 비공개(`visibility: "private"`, 선물 `비공개 선물`), 공개(선물 `숨긴 선물`, `status: "hidden"`), 다른 공개 위시리스트(선물 `다른 사람 선물`). 세 선물 모두 `targetAmount: 100_000`, `fundedAmount: 10_000` 입니다.
+  2. 비공개 위시리스트 slug 로 축하 메시지(`wishItemId` 없음)와 마음 보태기(`wishItemId` = 비공개 선물, `amount: 10000`)를 보냅니다.
+    - expect: 두 요청 모두 `404` 와 `{ error: "wishlist_not_found" }` 이다(`findPublicWishlistBySlug` 가 `visibility = 'public'` 만 찾음).
+  3. 공개 위시리스트 slug 로 `숨긴 선물`, `다른 사람 선물` 의 id 에 각각 `amount: 10000` 을 보냅니다.
+    - expect: 두 요청 모두 `404` 와 `{ error: "wish_not_found" }` 이다(`findVisibleWishItem` 이 같은 위시리스트이면서 `hidden` 이 아닌 선물만 찾음).
+  4. [e2eDb 조회] 세 위시리스트의 `messages`, 세 선물의 `funding_logs`, `wish_items.funded_amount` 를 조회합니다.
+    - expect: `messages`·`funding_logs` 가 0행이고 `funded_amount` 는 모두 `10000` 그대로이다.
+
+### 12. Participation Duplicate Request
+
+**Seed:** `tests/wishlist/seed.spec.ts`
+
+#### 12.1. Participation Duplicate Request
+
+**File:** `tests/wishlist/participation-duplicate-request.spec.ts`
+
+**Steps:**
+  1. [사전 조건] 공개 위시리스트(선물 `무선 이어폰`, `targetAmount: 100_000`, `fundedAmount: 30_000`)를 만들고 `clientRequestId` 로 쓸 UUID 하나를 정합니다.
+  2. 같은 내용(`amount: 10000`, `senderName: 재전송친구`, `body: 한 번만 보태요`)과 같은 `clientRequestId` 로 두 번 보냅니다. 응답을 받지 못한 쪽이 다시 보내는 경우입니다.
+    - expect: 두 요청 모두 `201` 과 `{ ok: true, kind: "funding" }` 이다.
+  3. 같은 `clientRequestId` 로 금액만 `20000` 으로 바꿔 보냅니다.
+    - expect: `409` 와 `{ error: "client_request_conflict" }` 이다(같은 id 라도 내용이 다르면 재전송으로 보지 않음).
+  4. [e2eDb 조회] `messages`(`clientRequestId`), 그 메시지의 `funding_logs`, `wish_items.funded_amount` 를 조회합니다.
+    - expect: `messages` 가 1행(`body` = `한 번만 보태요`), `funding_logs` 가 `amount` 10000 인 1행, `funded_amount` 가 `40000` 이다(한 번만 반영). 저장소는 `messages.client_request_id` unique 제약과 `onConflictDoNothing` 으로 중복을 건너뜁니다.
