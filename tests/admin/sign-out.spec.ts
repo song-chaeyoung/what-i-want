@@ -21,6 +21,9 @@ test.describe("Sign Out", () => {
     // expect: `계정` 섹션에 설명 `현재 기기에서 로그아웃합니다.` 와 버튼 `로그아웃` 이 있다.
     await expect(page.getByText("현재 기기에서 로그아웃합니다.")).toBeVisible();
 
+    // 모바일 상단 메뉴·데스크톱 사이드바 메뉴 중 보이는 하나가 있는지 먼저 확인해 로그아웃 뒤 0개 검사가 의미 있게 한다.
+    await expect(adminMenu(page)).toHaveCount(1);
+
     // expect: 세션 쿠키 `authjs.session-token` 이 `admin.sessionToken` 값으로 있다.
     const cookiesBefore = await context.cookies();
     expect(
