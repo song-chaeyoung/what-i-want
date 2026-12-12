@@ -52,10 +52,25 @@ test.describe("Login Page", () => {
     await page.goto("/login");
     await expect(page).toHaveURL(/\/admin$/, { timeout: 30_000 });
 
+    // 최종 URL만 보면 `/admin` 레이아웃이 온보딩 전 사용자를 다시 `/onboarding`으로 보내서
+    // 로그인 화면이 `/admin`으로 잘못 보내도 가려진다. 페이지의 redirect는 307이 아니라 응답 안의
+    // 리다이렉트 지시로 오므로, 브라우저가 `/admin`을 한 번도 요청하지 않았는지를 본다.
     await context.clearCookies();
     const pending = await seedAdmin({ onboarded: false });
     await signIn(pending);
+    const requestedPaths: string[] = [];
+    page.on("request", (request) => {
+      // 지금 Next는 응답 안의 redirect를 문서 이동으로 처리하지만, 클라이언트 라우터의 RSC 요청
+      // (`/admin?_rsc=...`)으로 바뀌어도 잡히도록 함께 센다. 링크 미리 불러오기(prefetch)는 이동이 아니라 뺀다.
+      const headers = request.headers();
+      const isRouterRequest =
+        headers["rsc"] === "1" && !headers["next-router-prefetch"];
+      if (request.isNavigationRequest() || isRouterRequest) {
+        requestedPaths.push(new URL(request.url()).pathname);
+      }
+    });
     await page.goto("/login");
     await expect(page).toHaveURL(/\/onboarding$/, { timeout: 30_000 });
+    expect(requestedPaths).not.toContain("/admin");
   });
 });
