@@ -16,6 +16,11 @@ async function readImage(response: APIResponse) {
 }
 
 test.describe("Open Graph Images", () => {
+  // 화면 크기와 상관없는 이미지 응답 검사라 같은 검사를 두 번 돌리지 않도록 기본(mobile) 프로젝트에서만 실행한다.
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile", "화면과 상관없는 응답 검사");
+  });
+
   test("serves the site image", async ({ request }) => {
     await readImage(await request.get("/opengraph-image"));
   });

@@ -10,11 +10,19 @@ async function firstRedirectPath(page: Page) {
   });
 
   expect(response.status()).toBe(307);
-  // location이 상대 경로여도 pathname만 비교하므로 기준 주소는 아무것이나 된다.
-  return new URL(response.headers()["location"], "http://localhost").pathname;
+  // 상대 경로는 요청한 주소 기준으로 풀고, 다른 호스트(예: `.env.local`의 3000 포트)로 보내면 경로가 맞아도 실패시킨다.
+  const requestUrl = new URL(response.url());
+  const location = new URL(response.headers()["location"], requestUrl);
+  expect(location.origin).toBe(requestUrl.origin);
+  return location.pathname;
 }
 
 test.describe("After Login Redirect", () => {
+  // 화면 크기와 상관없는 서버 응답 검사라 같은 검사를 두 번 돌리지 않도록 기본(mobile) 프로젝트에서만 실행한다.
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile", "화면과 상관없는 응답 검사");
+  });
+
   test("sends signed-out visitors to login", async ({ page }) => {
     expect(await firstRedirectPath(page)).toBe("/login");
 

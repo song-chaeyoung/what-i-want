@@ -11,6 +11,11 @@ test.describe("Home CTA", () => {
     await expect(
       page.getByRole("link", { name: HOME_COPY.cta, exact: true }),
     ).toHaveAttribute("href", "/login", { timeout: 30_000 });
+    // 이 버튼의 Suspense 대체 화면도 같은 문구·`/login`이라, 화면만 봐서는 로그인 상태 계산 결과인지 알 수 없다.
+    // 끝까지 받은 HTML에는 스트리밍된 결과도 들어 있으므로, 다른 상태의 이동 위치가 섞이지 않았는지 본다.
+    const html = await (await page.request.get("/")).text();
+    expect(html).not.toContain('href="/onboarding"');
+    expect(html).not.toContain('href="/admin"');
 
     // FAQ의 `생일 펀딩 예시 보기`와 구분하려고 exact로 찾는다.
     await page.getByRole("link", { name: "펀딩 예시 보기", exact: true }).click();
