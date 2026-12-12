@@ -2,6 +2,7 @@
 // seed: tests/admin/seed.spec.ts
 
 import { test, expect } from "../fixtures/admin";
+import { adminMenu } from "../support/admin-menu";
 
 test.describe("Admin Login Boundary", () => {
   test("Unauthenticated Admin Pages Redirect To Login", async ({ page }) => {
@@ -21,6 +22,8 @@ test.describe("Admin Login Boundary", () => {
 
     // expect: 사이드바(`complementary`)와 `위시리스트 관리` 제목이 없다.
     await expect(page.getByRole("complementary")).toHaveCount(0);
+    // 모바일은 사이드바가 원래 숨겨져 위 단언만으로는 부족하므로 두 화면 모두에 있는 메뉴도 없는지 확인한다.
+    await expect(adminMenu(page)).toHaveCount(0);
     await expect(
       page.getByRole("heading", { name: "위시리스트 관리" }),
     ).toHaveCount(0);

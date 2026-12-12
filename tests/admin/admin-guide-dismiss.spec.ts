@@ -2,6 +2,7 @@
 // seed: tests/admin/seed-guide.spec.ts
 
 import { test, expect } from "../fixtures/admin";
+import { adminMenu } from "../support/admin-menu";
 
 const GUIDE_KEY = "mwagotgo:admin-guide-seen";
 
@@ -33,9 +34,9 @@ test.describe("Admin Guide", () => {
     // expect: localStorage `mwagotgo:admin-guide-seen` 은 `"1"` 이다.
     expect(await readSeen()).toBe("1");
 
-    // 3. 사이드바(`complementary`)의 링크 `사용 가이드` 를 누릅니다.
-    await page
-      .getByRole("complementary")
+    // 3. 메뉴(`navigation`)의 링크 `사용 가이드` 를 누릅니다.
+    // 데스크톱은 사이드바 메뉴, 모바일은 상단 탭 메뉴를 쓴다.
+    await adminMenu(page)
       .getByRole("link", { name: "사용 가이드" })
       .click();
 

@@ -4,6 +4,7 @@
 import { eq } from "drizzle-orm";
 import { sessions } from "@/src/lib/db/schema";
 import { test, expect } from "../fixtures/admin";
+import { adminMenu } from "../support/admin-menu";
 
 const SESSION_COOKIE = "authjs.session-token";
 
@@ -71,5 +72,7 @@ test.describe("Sign Out", () => {
       page.getByRole("button", { name: "Google로 계속하기" }),
     ).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("complementary")).toHaveCount(0);
+    // 모바일은 사이드바가 원래 숨겨져 위 단언만으로는 부족하므로 두 화면 모두에 있는 메뉴도 없는지 확인한다.
+    await expect(adminMenu(page)).toHaveCount(0);
   });
 });

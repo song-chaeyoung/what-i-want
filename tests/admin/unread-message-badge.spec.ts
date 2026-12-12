@@ -4,6 +4,7 @@
 import { eq } from "drizzle-orm";
 import { messages, wishlists } from "@/src/lib/db/schema";
 import { test, expect } from "../fixtures/admin";
+import { adminMenu } from "../support/admin-menu";
 
 test.describe("Message Management", () => {
   test("Unread Message Badge", async ({ page, seedAdmin, signIn, e2eDb }) => {
@@ -17,7 +18,8 @@ test.describe("Message Management", () => {
     });
     await signIn(admin);
 
-    const sidebar = page.getByRole("complementary");
+    // 데스크톱은 사이드바 메뉴, 모바일은 상단 탭 메뉴에 배지가 나온다.
+    const sidebar = adminMenu(page);
     const badge = sidebar.getByLabel("새 메시지 2개");
     const anyBadge = sidebar.getByLabel(/^새 메시지/);
 
