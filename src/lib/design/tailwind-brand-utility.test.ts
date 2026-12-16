@@ -511,7 +511,7 @@ describe("token name step 1", () => {
     }
 
     for (const [name, value] of [
-      ["--color-zinc-50", "oklch(98.5% 0 0)"],
+      ["--color-zinc-50", "oklch(98.5% 0 none)"],
       ["--color-zinc-100", "oklch(96.7% 0.001 286.375)"],
       ["--color-zinc-200", "oklch(92% 0.004 286.32)"],
       ["--color-zinc-300", "oklch(87.1% 0.006 286.286)"],
