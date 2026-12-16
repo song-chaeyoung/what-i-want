@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { chromium as playwrightChromium } from "@playwright/test";
 import { beforeAll, describe, expect, test } from "vitest";
 import { Input, inputVariants } from "@/components/ui/input";
 import { Textarea, textareaVariants } from "@/components/ui/textarea";
@@ -146,6 +147,10 @@ const chromePath = [
   "/usr/bin/chromium-browser",
 ].find((path) => existsSync(path));
 
+const tokenColorChromePath = [chromePath, playwrightChromium.executablePath()].find(
+  (path) => path !== undefined && existsSync(path),
+);
+
 const require = createRequire(import.meta.url);
 const tailwindEntry = realpathSync(require.resolve("@tailwindcss/postcss"));
 const requireFromTailwind = createRequire(tailwindEntry);
@@ -188,6 +193,40 @@ function hexToRgb(hex: string) {
 function normalizeColor(value: string) {
   return value.replace(/\s+/g, "").replace(/rgba\((\d+),(\d+),(\d+),1\)/, "rgb($1,$2,$3)");
 }
+
+function normalizeAchromaticHue(value: string) {
+  // 채도가 0인 OKLCH에서만 none·0 색상각을 통일하고 밝기·투명도는 유지한다.
+  return value.replace(
+    /oklch\(([\d.]+%?)\s+0\s+(?:none|0)(\s*\/\s*[\d.]+%?)?\)/g,
+    "oklch($1 0 none$2)",
+  );
+}
+
+describe("computed color normalization", () => {
+  test("treats missing and zero hue as the same achromatic OKLCH color", () => {
+    expect(normalizeAchromaticHue("oklch(0.985 0 none)")).toBe(
+      normalizeAchromaticHue("oklch(0.985 0 0)"),
+    );
+    expect(normalizeAchromaticHue("oklch(0.985 0 none / 0.7)")).toBe(
+      normalizeAchromaticHue("oklch(0.985 0 0 / 0.7)"),
+    );
+  });
+
+  test("preserves differences in lightness, chroma, chromatic hue, and alpha", () => {
+    expect(normalizeAchromaticHue("oklch(0.985 0 none)")).not.toBe(
+      normalizeAchromaticHue("oklch(0.975 0 none)"),
+    );
+    expect(normalizeAchromaticHue("oklch(0.985 0 none)")).not.toBe(
+      normalizeAchromaticHue("oklch(0.985 0.001 none)"),
+    );
+    expect(normalizeAchromaticHue("oklch(0.985 0.001 none)")).not.toBe(
+      normalizeAchromaticHue("oklch(0.985 0.001 0)"),
+    );
+    expect(normalizeAchromaticHue("oklch(0.985 0 none / 0.7)")).not.toBe(
+      normalizeAchromaticHue("oklch(0.985 0 none / 0.9)"),
+    );
+  });
+});
 
 describe("compiled Tailwind brand utilities", () => {
   let devCss = "";
@@ -511,7 +550,7 @@ describe("token name step 1", () => {
     }
 
     for (const [name, value] of [
-      ["--color-zinc-50", "oklch(98.5% 0 0)"],
+      ["--color-zinc-50", "oklch(98.5% 0 none)"],
       ["--color-zinc-100", "oklch(96.7% 0.001 286.375)"],
       ["--color-zinc-200", "oklch(92% 0.004 286.32)"],
       ["--color-zinc-300", "oklch(87.1% 0.006 286.286)"],
@@ -530,12 +569,12 @@ describe("token name step 1", () => {
     }
   });
 
-  test.skipIf(!chromePath)(
+  test.skipIf(!tokenColorChromePath)(
     "keeps computed colors of the renamed utilities identical in dev and production output",
     async () => {
       const { chromium } = await import("@playwright/test");
       const browser = await chromium.launch({
-        executablePath: chromePath,
+        executablePath: tokenColorChromePath,
         args: ["--no-sandbox", "--disable-gpu"],
       });
       const devCss = await compileGlobals(false);
@@ -587,7 +626,9 @@ describe("token name step 1", () => {
             const before = await read(0);
             const after = await read(1);
 
-            expect(after, `${label} ${legacy} -> ${next}`).toBe(before);
+            expect(normalizeAchromaticHue(after), `${label} ${legacy} -> ${next}`).toBe(
+              normalizeAchromaticHue(before),
+            );
             expect(after, `${label} ${next} is not transparent`).not.toBe("rgba(0, 0, 0, 0)");
             expect(after, `${label} ${next} has a value`).not.toBe("none");
           }
