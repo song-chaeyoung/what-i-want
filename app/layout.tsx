@@ -22,6 +22,11 @@ export const metadata: Metadata = {
     title: "뭐갖고싶어",
     description: "받고 싶은 선물을 링크 하나로 모아 공유하세요.",
   },
+  verification: {
+    other: {
+      "naver-site-verification": "fdada4b6d38597f4fc1362a2efee82da427a6dee",
+    },
+  },
 };
 
 export default function RootLayout({
