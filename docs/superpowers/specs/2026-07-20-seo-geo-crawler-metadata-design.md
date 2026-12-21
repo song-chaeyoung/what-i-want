@@ -4,6 +4,7 @@
 코드 대조일: 2026-10-30
 추가 코드 대조일: 2026-11-04 (홈·샘플의 title·description·OG·Twitter 선언만)
 추가 코드 대조일: 2026-12-06 (route loading 경계만, 3.5절)
+추가 코드 대조일: 2026-12-21 (생일 펀딩 가이드 추가: sitemap·학습 봇 허용·가이드 메타데이터, 6.7절)
 
 이 문서는 SEO 기능의 의도와 현재 코드 구조를 설명합니다. 배포 환경을 이번에 다시 조회하거나 테스트를 실행한 결과는 아닙니다. 최초 배포 점검은 2.1절의 날짜 있는 이력으로 보존합니다.
 
@@ -11,14 +12,15 @@
 
 배포 사이트 `https://iwantbirthdaygift.com`에서 검색엔진과 AI 답변 엔진이 서비스 소개 페이지를 안정적으로 발견하고 인용할 수 있도록 메타데이터와 크롤러 정책을 보완합니다.
 
-현재 sitemap에 포함하는 공개 페이지는 다음 네 가지입니다.
+현재 sitemap에 포함하는 공개 페이지는 다음 다섯 가지입니다.
 
 - 홈: `/`
 - 샘플 위시리스트: `/sample`
+- 생일 펀딩 가이드: `/guide/birthday-funding`
 - 이용약관: `/terms`
 - 개인정보 처리방침: `/privacy`
 
-최초 설계의 홈·샘플 두 페이지에서 법적 고지 페이지까지 확장된 현재 구현을 반영했습니다. 근거는 [sitemap](../../../app/sitemap.ts), [약관 메타데이터](../../../app/terms/page.tsx), [개인정보 메타데이터](../../../app/privacy/page.tsx), [메타데이터 라우트 테스트](../../../src/lib/design/metadata-routes.test.ts)입니다. AI 학습 봇에 허용하는 경로는 여전히 홈·샘플 두 개이며 sitemap 범위와 다릅니다.
+최초 설계의 홈·샘플 두 페이지에서 법적 고지 페이지까지 확장된 현재 구현을 반영했습니다. 근거는 [sitemap](../../../app/sitemap.ts), [약관 메타데이터](../../../app/terms/page.tsx), [개인정보 메타데이터](../../../app/privacy/page.tsx), [메타데이터 라우트 테스트](../../../src/lib/design/metadata-routes.test.ts)입니다. AI 학습 봇에 허용하는 경로는 홈·샘플·가이드 세 개이며, 법적 고지가 빠져 sitemap 범위와 다릅니다. 가이드는 2026-12-21에 추가했습니다([가이드](../../../app/guide/birthday-funding/page.tsx)).
 
 사용자별 공개 위시리스트, 로그인, 온보딩, 관리, 인증, API 경로는 sitemap에서 제외합니다. 특히 사용자별 위시리스트에 표시될 수 있는 이름, 소개, 계좌 안내가 검색 결과나 AI 학습 데이터에 의도치 않게 노출되지 않도록 별도 정책을 적용합니다.
 
@@ -56,9 +58,9 @@
 
 Google 공식 문서에 따르면 `robots.txt`로 차단한 페이지는 크롤러가 `noindex` 메타데이터를 읽을 수 없으며, 외부 링크를 통해 URL 자체가 검색 결과에 나타날 수 있습니다. 따라서 공개 접근이 가능한 비노출 페이지는 검색 크롤러가 읽을 수 있게 두고 페이지 수준에서 `noindex`를 반환합니다.
 
-### 3.2 sitemap은 명시적으로 네 URL을 제공합니다
+### 3.2 sitemap은 명시적으로 다섯 URL을 제공합니다
 
-홈·샘플·이용약관·개인정보 처리방침만 포함합니다. 동적 위시리스트 slug를 DB에서 읽거나 sitemap에 포함하지 않습니다. sitemap 생성은 DB와 인증 상태에 의존하지 않는 정적·결정적 함수로 유지합니다.
+홈·샘플·생일 펀딩 가이드·이용약관·개인정보 처리방침만 포함합니다. 동적 위시리스트 slug를 DB에서 읽거나 sitemap에 포함하지 않습니다. sitemap 생성은 DB와 인증 상태에 의존하지 않는 정적·결정적 함수로 유지합니다.
 
 ### 3.3 canonical과 `og:url`은 페이지별로 지정합니다
 
@@ -66,11 +68,11 @@ Google 공식 문서에 따르면 `robots.txt`로 차단한 페이지는 크롤�
 
 ### 3.4 검색·답변용 봇과 학습용 봇을 구분합니다
 
-검색 및 사용자 요청에 따라 콘텐츠를 가져오는 봇은 홈과 샘플을 읽을 수 있어야 합니다. 모델 학습 목적의 봇도 마케팅 콘텐츠인 홈과 샘플만 읽을 수 있게 하며, 사용자별 위시리스트와 운영 경로는 차단합니다.
+검색 및 사용자 요청에 따라 콘텐츠를 가져오는 봇은 홈·샘플·가이드를 읽을 수 있어야 합니다. 모델 학습 목적의 봇도 마케팅 콘텐츠인 홈·샘플·가이드만 읽을 수 있게 하며, 사용자별 위시리스트와 운영 경로는 차단합니다.
 
 ### 3.5 검색 대상 페이지는 route loading 경계 밖에 둡니다
 
-sitemap에 넣는 페이지(`/`, `/sample`, `/terms`, `/privacy`)에는 `loading.tsx`를 두지 않습니다(2026-12-06 결정). React는 loading 경계 안에서 완료된 큰 본문(앞서 보낸 분량과 합쳐 12,800바이트 초과)을 로딩 화면 뒤 `<div hidden>`으로 따로 보내고 인라인 스크립트로 교체합니다(`node_modules/next/dist/compiled/react-dom/cjs/react-dom-server.node.production.js`의 `isEligibleForOutlining`과 6811행 부근). JS를 실행하는 Google 같은 크롤러는 영향이 적지만, JS를 실행하지 않는 AI 크롤러는 본문을 읽지 못할 수 있습니다.
+sitemap에 넣는 페이지(`/`, `/sample`, `/guide/birthday-funding`, `/terms`, `/privacy`)에는 `loading.tsx`를 두지 않습니다(2026-12-06 결정). React는 loading 경계 안에서 완료된 큰 본문(앞서 보낸 분량과 합쳐 12,800바이트 초과)을 로딩 화면 뒤 `<div hidden>`으로 따로 보내고 인라인 스크립트로 교체합니다(`node_modules/next/dist/compiled/react-dom/cjs/react-dom-server.node.production.js`의 `isEligibleForOutlining`과 6811행 부근). JS를 실행하는 Google 같은 크롤러는 영향이 적지만, JS를 실행하지 않는 AI 크롤러는 본문을 읽지 못할 수 있습니다.
 
 - 홈은 로그인 상태에 따라 바뀌는 CTA만 `Suspense`로 기다립니다. 기본 CTA `/login`은 로그인한 사용자를 `/onboarding`·`/admin`으로 보냅니다.
 - 기다림이 있고 검색 대상이 아닌 로그인·온보딩·관리자·공개 위시리스트는 각자 loading을 둡니다. 근거: [피드백 패턴](../../design/patterns/feedback.md).
@@ -82,6 +84,7 @@ sitemap에 넣는 페이지(`/`, `/sample`, `/terms`, `/privacy`)에는 `loading
 | --- | --- | --- | --- | --- |
 | `/` | 포함 | `index, follow` | 허용 | 허용 |
 | `/sample` | 포함 | `index, follow` | 허용 | 허용 |
+| `/guide/birthday-funding` | 포함 | `index, follow` | 허용 | 허용 |
 | `/terms` | 포함 | 별도 `noindex` 선언 없음, canonical 지정 | 허용 | 차단 |
 | `/privacy` | 포함 | 별도 `noindex` 선언 없음, canonical 지정 | 허용 | 차단 |
 | `/wishlist/[slug]` | 제외 | `noindex, nofollow` | `noindex` 확인을 위해 허용 | 차단 |
@@ -113,9 +116,9 @@ sitemap에 넣는 페이지(`/`, `/sample`, `/terms`, `/privacy`)에는 `loading
 - `ClaudeBot`: Anthropic 모델 학습 목적
 - `Google-Extended`: Gemini 모델 학습 및 Google 검색 기반 그라운딩 제어
 
-각 봇은 전체 경로를 기본 차단하고 홈과 샘플의 정확한 경로만 예외로 허용합니다.
+각 봇은 전체 경로를 기본 차단하고 홈·샘플·가이드의 정확한 경로만 예외로 허용합니다.
 
-- 허용: `/$`, `/sample$`
+- 허용: `/$`, `/sample$`, `/guide/birthday-funding$`
 - 차단: `/`
 
 robots 경로 패턴의 `$` 끝 일치 문자를 사용하므로 `/sample`의 하위 경로나 앞으로 추가될 새 라우트가 학습용 봇에 자동으로 허용되지 않습니다. 이 규칙은 사용자별·인증·관리 경로를 포함한 나머지 전체 경로를 차단합니다.
@@ -167,6 +170,9 @@ Next.js `MetadataRoute.Sitemap`을 반환하는 정적 함수입니다.
 - `https://iwantbirthdaygift.com/sample`
   - `changeFrequency: "monthly"`
   - `priority: 0.8`
+- `https://iwantbirthdaygift.com/guide/birthday-funding`
+  - `changeFrequency: "monthly"`
+  - `priority: 0.7`
 - `https://iwantbirthdaygift.com/terms`
   - `changeFrequency: "yearly"`
   - `priority: 0.3`
@@ -209,6 +215,16 @@ Next.js `MetadataRoute.Sitemap`을 반환하는 정적 함수입니다.
 
 공개 위시리스트의 OG title, description, image는 공유 미리보기를 위해 유지합니다. `noindex`는 소셜 공유용 Open Graph 메타데이터를 제거하지 않습니다.
 
+### 6.7 생일 펀딩 가이드 메타데이터
+
+[가이드 페이지](../../../app/guide/birthday-funding/page.tsx)의 `generateMetadata`가 샘플과 같은 방식으로 선언합니다. 문구 원본은 [가이드 문구](../../../src/lib/guide/birthday-funding.ts)입니다.
+
+- `alternates.canonical: "/guide/birthday-funding"`
+- `openGraph.url: "/guide/birthday-funding"`, `type: "article"`, 이미지는 부모 메타데이터에서 이어받음
+- `robots.index: true`, `robots.follow: true`
+
+로그인 상태와 DB를 읽지 않는 정적 페이지이며 `loading.tsx`를 두지 않습니다(3.5절). 구조화 데이터는 넣지 않았습니다.
+
 ## 7. 데이터 흐름
 
 ```text
@@ -218,9 +234,9 @@ AUTH_URL 또는 운영 fallback
 
 검색·답변 크롤러
 → /robots.txt 확인
-→ /, /sample, /terms, /privacy 크롤링
+→ /, /sample, /guide/birthday-funding, /terms, /privacy 크롤링
 → 페이지별 canonical·검색 메타데이터 확인 (홈·샘플은 OG URL도 선언)
-→ /sitemap.xml에서 네 URL 발견
+→ /sitemap.xml에서 다섯 URL 발견
 
 공개 위시리스트 크롤러
 → 페이지 접근
@@ -229,7 +245,7 @@ AUTH_URL 또는 운영 fallback
 
 AI 학습 크롤러
 → /robots.txt의 봇별 규칙 확인
-→ /와 /sample만 수집 가능
+→ /, /sample, /guide/birthday-funding만 수집 가능
 → 사용자별·인증·관리 경로 차단
 ```
 
@@ -288,11 +304,11 @@ Search Console과 Bing Webmaster Tools 등록·제출은 외부 계정 상태를
 ## 10. 완료 기준
 
 - 운영 `/robots.txt`와 `/sitemap.xml`이 더 이상 404가 아닙니다.
-- sitemap에는 홈·샘플·이용약관·개인정보 처리방침만 포함됩니다.
+- sitemap에는 홈·샘플·생일 펀딩 가이드·이용약관·개인정보 처리방침만 포함됩니다.
 - 홈과 샘플은 각각 자기 자신을 canonical 및 `og:url`로 가리킵니다.
 - 공개 위시리스트, 로그인, 온보딩, 관리 화면은 검색 인덱싱 대상이 아닙니다.
 - 검색 및 AI 답변 크롤러는 홈과 샘플을 크롤링할 수 있습니다.
-- AI 학습 크롤러는 홈과 샘플만 사용할 수 있고 사용자별 콘텐츠에는 접근할 수 없습니다.
+- AI 학습 크롤러는 홈·샘플·가이드만 사용할 수 있고 사용자별 콘텐츠에는 접근할 수 없습니다.
 - 기존 OG 이미지와 공유 미리보기 동작은 유지됩니다.
 - typecheck, lint, test, build 결과가 기록됩니다.
 
@@ -302,7 +318,7 @@ Search Console과 Bing Webmaster Tools 등록·제출은 외부 계정 상태를
 
 - 사용자별 위시리스트를 sitemap에 추가하는 기능
 - DB 기반 동적 sitemap
-- JSON-LD 구조화 데이터
+- JSON-LD 구조화 데이터 (2026-12-21 코드 대조: 홈에는 이미 FAQPage JSON-LD가 있어 이 제외 범위와 다릅니다. 가이드에는 넣지 않았습니다.)
 - `llms.txt`
 - 검색 순위 또는 AI 답변 인용 보장
 - Search Console·Bing Webmaster Tools 계정 연결 및 sitemap 제출
@@ -330,4 +346,5 @@ Search Console과 Bing Webmaster Tools 등록·제출은 외부 계정 상태를
 - 검색·답변 크롤러는 공개 페이지를 읽을 수 있게 합니다.
 - 모델 학습 크롤러는 홈과 샘플만 허용합니다.
 - canonical은 루트 layout이 아니라 페이지 수준에서 지정합니다.
+- 2026-12-21: 정보성 검색어를 받을 생일 펀딩 가이드 `/guide/birthday-funding`을 sitemap에 추가하고, 소개 콘텐츠이므로 AI 학습 봇에게도 허용했습니다(사용자 결정).
 - 구현은 Next.js의 `robots.ts`, `sitemap.ts`, Metadata API를 사용합니다.

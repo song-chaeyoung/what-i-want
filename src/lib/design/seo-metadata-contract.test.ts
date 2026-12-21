@@ -3,6 +3,9 @@ import { join } from "node:path";
 import { describe, expect, test, vi } from "vitest";
 import { metadata as layoutMetadata } from "@/app/layout";
 import { metadata as homeMetadata } from "@/app/page";
+import type { ResolvingMetadata } from "next";
+import { generateMetadata as generateGuideMetadata } from "@/app/guide/birthday-funding/page";
+import { BIRTHDAY_FUNDING_GUIDE } from "@/src/lib/guide/birthday-funding";
 
 vi.mock("@/app/fonts", () => ({ monaPixel: { variable: "" } }));
 vi.mock("@/auth", () => ({ auth: async () => null }));
@@ -78,6 +81,34 @@ describe("SEO metadata contract", () => {
       expect(source, path).toContain("index: false");
       expect(source, path).toContain("follow: false");
     }
+  });
+
+  test("indexes the birthday funding guide and keeps the root share image", async () => {
+    const parent = {
+      openGraph: { images: ["/opengraph-image"] },
+      twitter: { images: ["/opengraph-image"] },
+    };
+    const metadata = await generateGuideMetadata(
+      {},
+      Promise.resolve(parent) as unknown as ResolvingMetadata,
+    );
+
+    expect(metadata.title).toBe(BIRTHDAY_FUNDING_GUIDE.title);
+    expect(metadata.description).toBe(BIRTHDAY_FUNDING_GUIDE.description);
+    expect(metadata.alternates?.canonical).toBe("/guide/birthday-funding");
+    expect(metadata.robots).toEqual({ index: true, follow: true });
+    expect(metadata.openGraph).toMatchObject({
+      title: BIRTHDAY_FUNDING_GUIDE.title,
+      url: "/guide/birthday-funding",
+      siteName: "뭐갖고싶어",
+      locale: "ko_KR",
+      images: ["/opengraph-image"],
+    });
+    expect(metadata.twitter).toMatchObject({
+      card: "summary_large_image",
+      title: BIRTHDAY_FUNDING_GUIDE.title,
+      images: ["/opengraph-image"],
+    });
   });
 
   test("marks both public wishlist metadata branches as noindex", () => {

@@ -16,6 +16,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: new URL("/guide/birthday-funding", siteUrl).href,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: new URL("/terms", siteUrl).href,
       changeFrequency: "yearly",
       priority: 0.3,
