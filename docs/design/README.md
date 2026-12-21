@@ -16,7 +16,7 @@
 
 | 영역 | 의도와 현재 표현 | 우선 확인할 구현 |
 | --- | --- | --- |
-| 홈·로그인·온보딩 | 서비스 소개와 생성 진입. 고정 픽셀 브랜드 표현을 사용하며 사용자의 선택 공개 테마는 적용하지 않음 | [홈](../../app/page.tsx), [로그인](../../app/login/page.tsx), [온보딩](../../app/onboarding/page.tsx) |
+| 홈·로그인·온보딩 | 서비스 소개와 생성 진입. 고정 픽셀 브랜드 표현을 사용하며 사용자의 선택 공개 테마는 적용하지 않음. 소개용 [생일 펀딩 가이드](../../app/guide/birthday-funding/page.tsx)도 이 영역(2026-12-21 추가) | [홈](../../app/page.tsx), [로그인](../../app/login/page.tsx), [온보딩](../../app/onboarding/page.tsx) |
 | 관리자 상시 작업 | 반복 입력과 상태 확인을 위한 차분한 레이아웃. 목록·폼·버튼 위계를 우선 | [관리자 shell](../../app/admin/layout.tsx), [관리자 UI](../../app/admin/admin-ui.tsx) |
 | 공개 위시리스트·샘플 | 생일 카드처럼 가볍게 공유. 세 테마가 같은 정보 구조·행동을 공유 | [공개 뷰](../../components/public-wishlist-view.tsx), [샘플](../../app/sample/page.tsx) |
 | 관리자 첫 진입 안내 | 차분한 shell 안의 명시적 브랜드 강조 예외. 모달과 비네트에 굵은 선·그림자·테마 미리보기 사용 | [기능 설계](../superpowers/specs/2026-07-22-admin-first-entry-guide-design.md), [Dialog](../../app/admin/admin-guide-dialog.tsx), [비네트](../../app/admin/admin-guide-visual.tsx) |

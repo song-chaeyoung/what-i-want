@@ -13,7 +13,7 @@ describe("metadata routes", () => {
     vi.unstubAllEnvs();
   });
 
-  test("publishes home, sample, and legal pages in the sitemap", () => {
+  test("publishes home, sample, guide, and legal pages in the sitemap", () => {
     expect(sitemap()).toEqual([
       {
         url: "https://iwantbirthdaygift.com/",
@@ -24,6 +24,11 @@ describe("metadata routes", () => {
         url: "https://iwantbirthdaygift.com/sample",
         changeFrequency: "monthly",
         priority: 0.8,
+      },
+      {
+        url: "https://iwantbirthdaygift.com/guide/birthday-funding",
+        changeFrequency: "monthly",
+        priority: 0.7,
       },
       {
         url: "https://iwantbirthdaygift.com/terms",
@@ -52,13 +57,13 @@ describe("metadata routes", () => {
     expect(JSON.stringify(result)).not.toContain("PerplexityBot");
   });
 
-  test("limits training crawlers to home and sample", () => {
+  test("limits training crawlers to home, sample, and the guide", () => {
     const result = robots();
     const rules = Array.isArray(result.rules) ? result.rules : [result.rules];
 
     expect(rules).toContainEqual({
       userAgent: ["GPTBot", "ClaudeBot", "Google-Extended"],
-      allow: ["/$", "/sample$"],
+      allow: ["/$", "/sample$", "/guide/birthday-funding$"],
       disallow: "/",
     });
     expect(result.sitemap).toBe(
@@ -72,6 +77,8 @@ describe("metadata routes", () => {
     for (const path of [
       "app/loading.tsx",
       "app/sample/loading.tsx",
+      "app/guide/loading.tsx",
+      "app/guide/birthday-funding/loading.tsx",
       "app/terms/loading.tsx",
       "app/privacy/loading.tsx",
     ]) {

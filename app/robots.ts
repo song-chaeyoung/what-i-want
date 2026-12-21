@@ -15,7 +15,7 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: ["GPTBot", "ClaudeBot", "Google-Extended"],
-        allow: ["/$", "/sample$"],
+        allow: ["/$", "/sample$", "/guide/birthday-funding$"],
         disallow: "/",
       },
     ],

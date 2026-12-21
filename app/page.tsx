@@ -236,12 +236,20 @@ export default function Home() {
               ‘모인 마음’에는 친구들이 입력한 금액이 반영돼요. 선물별 진행률은 그 선물에 기록된 금액을 목표 금액과 비교해 보여줘요. 실제 입금 내역은 생일자가 계좌에서 직접 확인해요.
             </p>
           </div>
-          <Link
-            href="/sample"
-            className="max-w-full justify-self-start break-keep wrap-anywhere text-sm font-black text-purple underline underline-offset-4"
-          >
-            생일 펀딩 예시 보기
-          </Link>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link
+              href="/sample"
+              className="max-w-full break-keep wrap-anywhere text-sm font-black text-purple underline underline-offset-4"
+            >
+              생일 펀딩 예시 보기
+            </Link>
+            <Link
+              href="/guide/birthday-funding"
+              className="max-w-full break-keep wrap-anywhere text-sm font-black text-purple underline underline-offset-4"
+            >
+              생일 펀딩 가이드 보기
+            </Link>
+          </div>
         </Card>
       </section>
 
