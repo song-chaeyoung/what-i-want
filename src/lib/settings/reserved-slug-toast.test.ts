@@ -35,6 +35,9 @@ describe("reserved wishlist slug feedback", () => {
       "공개 주소는 영문 소문자, 숫자, 하이픈만 사용할 수 있습니다.",
     ],
     ["duplicate_slug", "이미 사용 중인 공개 주소입니다."],
+    ["bank_name_required", "은행 이름을 입력해주세요."],
+    ["account_holder_required", "예금주를 입력해주세요."],
+    ["account_number_required", "계좌번호를 입력해주세요."],
     ["unexpected", "요청을 처리하지 못했어요."],
     ["__proto__", "요청을 처리하지 못했어요."],
   ])("shows the expected feedback for %s", (error, message) => {

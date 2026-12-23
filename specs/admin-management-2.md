@@ -7,7 +7,7 @@
 - 소스: `app/admin/page.tsx`, `app/admin/share-public-link-button.tsx`, `components/use-wishlist-share.ts`, `src/lib/share/share-url.ts`, `app/admin/settings/page.tsx`·`account-visibility-field.tsx`·`reset-wishlist-form.tsx`, `app/api/admin/settings/route.ts`, `src/lib/settings/service.ts`, `app/api/admin/wishlist/reset/route.ts`, `src/lib/wishlist-reset/repository.ts`, `app/login/actions.ts`(signOutAction), `app/admin/admin-guide-dialog.tsx`·`admin-guide-storage.ts`·`admin-guide-state.ts`, `app/admin/admin-toast-events.tsx`(토스트 문구), 공개 페이지 `components/public-wishlist-view.tsx`·`public-account-section.tsx`·`public-bank-account-card.tsx`.
 - 동작 방식: 설정 저장은 `<form action="/api/admin/settings" method="post">` 가 서버에서 저장한 뒤 `/admin/settings?saved=1` 또는 `?error=<코드>` 로 리다이렉트합니다. 클라이언트 `AdminToastEvents` 가 토스트를 띄우고 `router.replace` 로 쿼리를 지웁니다. 위시리스트 초기화는 `alertdialog`에서 확인한 뒤 `/api/admin/wishlist/reset` 로 POST 되고 `?wishlistReset=1` 로 돌아옵니다. 로그아웃은 서버 액션 `signOutAction`(`signOut({ redirectTo: "/login" })`)입니다. 서버가 DB 를 직접 쓰므로 `page.route()` 로 가로챌 수 없고, 결과는 서버가 렌더한 화면과 fixture `e2eDb` 조회로 확인합니다. 공유하기는 브라우저 API(`navigator.share`, `navigator.clipboard`)만 쓰므로 init script 로 스텁합니다.
 - baseURL `http://localhost:3200`(chromium 데스크톱 1280x720). 탐색용 seed 는 `tests/admin/seed-settings.spec.ts`(선물 5개: 무선 이어폰 open 30,000/100,000 · 캠핑 의자 paused · 보드게임 fulfilled · 숨긴 선물 hidden · 필름 카메라 open 5,000/50,000, 메시지 3개: 김친구 `생일 축하해!` · 이친구 `이어폰에 보태요`(무선 이어폰 30,000) · 박친구 `숨긴 메시지`(숨김), 계좌 E2E은행/E2E 관리자/123-456-789012 copy_only, 안내 모달 꺼짐)와 `tests/admin/seed-guide.spec.ts`(선물·메시지·계좌 없는 관리자, 안내 모달 켜짐)입니다. **각 테스트는 seed 를 재사용하지 않고 자기 `seedAdmin({...})` 로 새 사용자를 만듭니다.** 모든 테스트는 `tests/admin/` 아래에 두고 `import { test, expect } from "../fixtures/admin"` 을 씁니다.
-- 범위 밖: 14세 미만 계정 삭제, 모바일 nav, 선물 입력값 서버 검증 오류, 실제 OAuth, 계좌 입력값 서버 검증 오류(`bank_name_required`·`invalid_account_number` 등), 생일 당일 관리자 홈 축하 카드(`birthday-confetti.tsx`, 서버가 `new Date()` 로 정해 `page.clock` 으로 고정 불가 — 탐색 결과만 아래에 기록), 설정의 14세 미만 생일 거절·이름/제목 서버 검증.
+- 범위 밖: 14세 미만 계정 삭제, 모바일 nav, 선물 입력값 서버 검증 오류, 실제 OAuth, 계좌 입력값 서버 검증 오류 중 `invalid_account_number`·`account_field_too_long`·`account_encryption_unavailable`(일부 칸을 비운 경우는 3.7 에서 다룸), 생일 당일 관리자 홈 축하 카드(`birthday-confetti.tsx`, 서버가 `new Date()` 로 정해 `page.clock` 으로 고정 불가 — 탐색 결과만 아래에 기록), 설정의 14세 미만 생일 거절·이름/제목 서버 검증.
 - 탐색은 2026-11-14 dev 서버(3200, 로컬 E2E DB)에서 Playwright MCP 로 planner 서브에이전트가 했습니다. 탐색 중에는 DB 를 볼 수 없었으므로 **DB 단언(e2eDb)은 코드 근거**이며 각 단계에 `[e2eDb 조회, 코드 근거]` 로 표시했습니다.
 - 2026-11-20 에 main(d69dc67, PR #32~#36: badge·input·card variant, Pretendard, 홈 진행 막대, 디자인 문서) 위로 옮기며 다시 대조했습니다. 관리자 화면 변경은 클래스·컴포넌트 교체(`Input`·`Textarea`·`Badge`)뿐이라 이 계획의 문구·역할·id 는 그대로입니다. 공개 페이지 `main` 클래스는 `pub-page` 에서 `theme-page` 로 바뀌었지만 `data-theme` 속성은 그대로이고, 이 계획은 클래스를 쓰지 않습니다.
 - main 의 `tests/admin/guide-dialog.spec.ts` 가 `?guide=1` 과 사이드바 `사용 가이드` 로 안내 모달이 **열리는** 경우를 다룹니다. 6.3 은 그 테스트와 겹치지 않게 닫기 동작(Escape·`관리 화면 먼저 둘러보기`)과 쿼리 정리, 다시 열 때 단계 초기화만 다룹니다.
@@ -70,6 +70,7 @@
 14. First Visit Guide
 15. Guide First Gift Action
 16. Dismiss Guide Removes Query
+17. Bank Account Required Errors
 
 (아래 "Test Scenarios" 는 묶음 번호 `N.M` 을 씁니다. 1.x 관리자 홈, 2.x 공개 링크 공유, 3.x 설정, 4.x 위시리스트 초기화, 5.x 로그아웃, 6.x 안내 모달입니다.)
 
@@ -283,6 +284,24 @@
     - expect: `bankName` `E2E은행`, `accountHolder` `E2E 관리자` 그대로이고 `accountNumberEncrypted` 가 `before` 와 같다(복호화하면 `123-456-789012`).
   5. `/wishlist/${admin.slug}` 로 이동해 레벨 1 제목을 기다립니다(timeout 30초).
     - expect: `계좌 안내` 텍스트가 없다(count 0, 탐색: `details` 는 `gift note` 와 선물별 `이 선물에 마음 보태기` 만 남음). 첫 단계에서 같은 페이지에 `계좌 안내` 가 있었음을 확인한 것과 짝이다.
+
+#### 3.7. Bank Account Required Errors
+
+**File:** `tests/admin/bank-account-required-errors.spec.ts`
+
+계좌 세 칸은 비워도 되는 칸이라 브라우저가 막지 않고, 일부만 채우면 서버(`src/lib/settings/service.ts`)가 거절합니다. 2026-12-23 까지는 `app/admin/admin-toast-events.tsx` 에 이 코드들의 문구가 없어 `요청을 처리하지 못했어요.` 만 보였습니다. 저장에 실패하면 페이지를 다시 읽어 입력한 값이 사라지는 것은 다른 설정 오류와 같은 현재 동작이라, 단계마다 다시 입력합니다.
+
+**Steps:**
+  1. [사전 조건] `const admin = await seedAdmin()`(계좌 없음), `await signIn(admin)`. `/admin/settings` 로 이동해 `#bankName` 을 기다립니다(timeout 30초).
+  2. `은행` 에 `E2E은행` 만 입력하고, 3.3 처럼 POST 응답을 받으며 `저장하기` 를 누릅니다.
+    - expect: 응답 status 가 `307` 이고 `location` 의 search 가 `?error=account_holder_required` 이다.
+    - expect: 토스트 `예금주를 입력해주세요.`(`data-type` `error`)가 보이고, 일반 문구 `요청을 처리하지 못했어요.` 토스트는 없다. URL 이 `/admin/settings` 로 정리된다.
+  3. `은행` `E2E은행`, `예금주` `홍길동` 만 입력하고 `저장하기` 를 누릅니다.
+    - expect: `?error=account_number_required`, 토스트 `계좌번호를 입력해주세요.` 이고 나머지는 2단계와 같다.
+  4. `계좌번호` 에 `123-456-789012` 만 입력하고 `저장하기` 를 누릅니다.
+    - expect: `?error=bank_name_required`, 토스트 `은행 이름을 입력해주세요.` 이고 나머지는 2단계와 같다.
+  5. [e2eDb 조회, 코드 근거] `bankAccounts`(`userId = admin.userId`)를 조회합니다.
+    - expect: 0행이다.
 
 ### 4. Wishlist Reset
 
