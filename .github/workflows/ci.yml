@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # 회원 탈퇴 저장소 테스트가 localhost:5432에 mwagotgo_unit DB를 만들어 쓴다.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm lint
+
+      # 페이지·라우트 export 검사는 .next/types에 생성된다. 없으면 typecheck가 이 검사 없이 통과한다.
+      - run: pnpm exec next typegen
+
+      - run: pnpm typecheck
+
+      - run: pnpm test
+        env:
+          # 테스트의 접속 주소에는 계정이 없어 postgres.js가 이 값을 읽는다.
+          PGUSER: postgres
+          PGPASSWORD: postgres
