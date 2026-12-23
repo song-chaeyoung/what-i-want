@@ -7,7 +7,7 @@
 - 화면·라우트 소스: `app/admin/layout.tsx`(로그인·온보딩 경계, 사이드바 안 읽은 메시지 수), `app/admin/admin-shell-nav.tsx`, `app/admin/admin-toast-events.tsx`(토스트 문구), `app/onboarding/page.tsx`·`birthday-picker.tsx`, `app/api/onboarding/route.ts`, `app/admin/wishes/page.tsx`·`link-autofill-button.tsx`, `app/api/admin/wishes/route.ts`·`[id]/route.ts`, `app/admin/messages/page.tsx`·`hide-message-form.tsx`, `app/api/admin/messages/[id]/route.ts`. 도메인 로직은 `src/lib/onboarding/*`, `src/lib/wishes/*`, `src/lib/admin-messages/*`, `src/lib/wish-item/status.ts` 입니다.
 - 동작 방식: 로그인은 Auth.js database 세션(`auth.ts`)입니다. OAuth 대신 fixture 가 `sessions` 행을 넣고 브라우저에 `authjs.session-token` 쿠키를 넣습니다(`tests/fixtures/admin.ts`). 관리자 변경은 서버 액션이 아니라 `/api/admin/*` route handler 로 form POST 되고, 처리 뒤 `?created=1`·`?updated=1`·`?deleted=1`·`?messageHidden=1`·`?messageRestored=1`·`?error=...` 로 리다이렉트합니다. 클라이언트(`AdminToastEvents`)가 토스트를 띄우고 `router.replace` 로 그 쿼리를 지웁니다. 서버가 DB 를 바로 쓰므로 `page.route()` 로 가로챌 수 없고, 저장 결과는 fixture `e2eDb` 로 DB 를 직접 조회해 확인합니다. 예외는 링크 자동 입력의 `/api/admin/wishes/link-preview` 로, 브라우저 `fetch` 라서 `page.route()` 로 가짜 응답을 줍니다(외부 사이트에 접속하지 않음).
 - baseURL: `http://localhost:3200` (`playwright.config.ts`, project: chromium, 데스크톱 1280x720). 탐색용 seed 는 `tests/admin/seed.spec.ts`(온보딩 완료 관리자)와 `tests/admin/seed-onboarding.spec.ts`(온보딩 전 사용자)이며, **각 테스트는 seed 를 재사용하지 않고 자기 `seedAdmin({...})` 로 새 사용자를 만듭니다.** 모든 테스트 파일은 `tests/admin/` 아래에 두고 `import { test, expect } from "../fixtures/admin"` 을 씁니다.
-- 범위 밖(이 계획에 넣지 않음): `/admin/settings` 화면 동작(경계 리다이렉트만 포함), 위시리스트 초기화, 로그아웃, 관리자 홈 요약 내용, 공유 버튼, 첫 진입 안내 모달(`signIn` 이 꺼 둠), 14세 미만 계정 삭제, 실제 OAuth, 모바일 nav, 선물 입력값 서버 검증 오류(`title_required` 등 — 브라우저 `required`·`min`·`max`·`type=url` 이 먼저 막음).
+- 범위 밖(이 계획에 넣지 않음): `/admin/settings` 화면 동작(경계 리다이렉트와 1.4 의 비로그인 API 거절만 포함), 위시리스트 초기화(1.4 의 비로그인 거절만 포함), 로그아웃, 관리자 홈 요약 내용, 공유 버튼, 첫 진입 안내 모달(`signIn` 이 꺼 둠), 14세 미만 계정 삭제, 실제 OAuth, 모바일 nav, 선물 입력값 서버 검증 오류(`title_required` 등 — 브라우저 `required`·`min`·`max`·`type=url` 이 먼저 막음).
 - 탐색은 2026-11-14 실제 dev 서버(3200, 로컬 E2E DB)에서 Playwright MCP 로 했습니다. planner 서브에이전트가 확인 창 처리 중 멈춰(아래 "탐색 중 발견한 사항" 참고) 남은 탐색과 문서 작성은 메인 세션이 같은 MCP 브라우저로 이어서 했습니다. 탐색 중에는 DB 를 볼 수 없었으므로 **DB 단언(e2eDb)은 코드 근거**이며 각 단계에 표시했습니다.
 
 ## 탐색으로 확인한 실제 렌더링 데이터
@@ -86,6 +86,9 @@
 27. Withdraw Account
 28. Underage Confirm Accept Deletes Account
 29. Hiding A Funded Message Updates The Public Amount
+30. Unauthenticated Settings And Account API Rejected
+31. Link Autofill Failure Keeps Typed Values
+32. Friend Participation Reaches The Owner
 
 (아래 "Test Scenarios" 는 묶음 번호 `N.M` 을 씁니다. 1.x 로그인 경계, 2.x 온보딩, 3.x 선물, 4.x 메시지, 5.x 권한, 6.x 관리자 홈 공유, 7.x 계좌 삭제, 8.x 회원 탈퇴입니다.)
 
@@ -141,6 +144,24 @@
     - expect: 각각 URL 이 `/onboarding` 이 되고 레벨 1 제목 `기본 위시리스트 만들기` 가 보인다.
   4. [e2eDb 조회, 코드 근거] `profiles`·`wishlists` 를 이 사용자로 조회합니다.
     - expect: `profiles`(`userId = admin.userId`)와 `wishlists`(`ownerId = admin.userId`)가 0행이다(경계가 데이터를 만들지 않음).
+
+#### 1.4. Unauthenticated Settings And Account API Rejected
+
+**File:** `tests/admin/unauthenticated-admin-settings-api.spec.ts`
+
+1.2 가 다루지 않는 설정·계좌·초기화·탈퇴·링크 미리보기 API 의 로그인 경계입니다. 초기화와 탈퇴는 데이터를 지우고 설정 조회는 계좌 정보를 돌려주므로, 로그인 확인이 빠지면 피해가 큽니다. 화면과 상관없는 응답 검사라 mobile 프로젝트에서만 돕니다. 탐색 없이 각 route handler(`app/api/admin/settings/route.ts`·`settings/bank-account/route.ts`, `app/api/admin/wishlist/reset/route.ts`, `app/api/admin/account/withdraw/route.ts`, `app/api/admin/wishes/link-preview/route.ts`)의 코드를 근거로 썼습니다.
+
+**Steps:**
+  1. [사전 조건] 데이터 주인 B 를 만듭니다: `seedAdmin({ displayName: "E2E 주인", items: [ { title: "캠핑 의자", targetAmount: 80_000 } ], messages: [ { senderName: "김친구", body: "생일 축하해!" } ], bankAccount: { bankName: "E2E은행", accountHolder: "E2E 주인", accountNumber: "123-456-789012", visibility: "copy_only" } })`. `signIn` 은 호출하지 않습니다.
+  2. 로그인 없이 `page.request.get('/api/admin/settings')` 와 JSON `page.request.post('/api/admin/settings', { data: { displayName: "바뀐 이름" } })` 를 보냅니다.
+    - expect: 둘 다 상태 `401`, 본문이 `{ error: "unauthorized" }` 이다.
+  3. `maxRedirects: 0` 으로 다음 form POST 를 보냅니다: `/api/admin/settings`(`displayName: "바뀐 이름"`, `wishlistVisibility: "private"`), `/api/admin/settings/bank-account`(`_method: "delete"`), `/api/admin/wishlist/reset`(본문 없음), `/api/admin/account/withdraw`(`_method: "delete"`).
+    - expect: 모두 상태 `307`, `location` pathname 이 `/login` 이다.
+  4. `page.request.get('/api/admin/wishes/link-preview')` 를 보냅니다.
+    - expect: 상태 `401`, 본문이 `{ error: "unauthorized" }` 이다.
+  5. [e2eDb 조회, 코드 근거] B 의 데이터를 조회합니다.
+    - expect: `users` 행이 남아 있고, `profiles.displayName` 이 `E2E 주인`, `wishlists.visibility` 가 `public` 그대로이다.
+    - expect: `wish_items`·`messages`(`wishlistId = B.wishlistId`)가 각각 1행, `bank_accounts`(`userId = B.userId`)가 1행이다.
 
 ### 2. Onboarding
 
@@ -345,6 +366,24 @@
   3. [e2eDb 조회, 코드 근거] `wish_items`(`id = items[0].id`)와 `funding_logs`(`wishItemId = items[0].id`)를 조회합니다.
     - expect: 선물 행이 남고 `fundedAmount` 는 `30000` 이며, 참여 기록 1건이 남는다.
 
+#### 3.8. Link Autofill Failure Keeps Typed Values
+
+**File:** `tests/admin/link-autofill-failure.spec.ts`
+
+3.2 는 정보를 찾은 경우와 링크가 빈 경우만 봅니다. 여기서는 불러오기에 실패하거나 찾은 정보가 없을 때 입력한 값이 남고 직접 입력해 저장할 수 있는지 봅니다. 탐색 없이 `app/admin/wishes/link-autofill-button.tsx` 의 코드를 근거로 썼습니다.
+
+**Steps:**
+  1. [사전 조건] `const admin = await seedAdmin()`, `await signIn(admin)`. `page.route('**/api/admin/wishes/link-preview**')` 로 첫 요청은 붙잡아 두었다가 상태 `502` `{ error: "fetch_failed" }`, 두 번째 요청은 `{ preview: { title: null, imageUrl: null, price: null } }` 를 돌려주게 합니다. `/admin/wishes` 로 이동해 `등록된 선물이 없습니다.` 를 기다립니다(timeout 30초).
+  2. `선물 이름` 에 `내가 정한 이름`, `상품 링크` 에 `https://shop.example.com/item/1` 을 입력하고 `정보 불러오기` 를 누릅니다.
+    - expect: 응답을 기다리는 동안 버튼이 `불러오는 중…` 이고 비활성이다.
+  3. 붙잡아 둔 502 응답을 보냅니다.
+    - expect: 토스트 `상품 정보를 불러오지 못했어요. 직접 입력해 주세요.`(`data-type` `error`)가 보인다.
+    - expect: 버튼 `정보 불러오기` 가 다시 활성이고, `선물 이름`·`상품 링크` 는 입력한 값 그대로, `목표 금액`·`이미지 링크` 는 빈 값이다.
+  4. `정보 불러오기` 를 다시 누릅니다(찾은 정보가 없는 응답).
+    - expect: 토스트 `가져올 상품 정보를 찾지 못했어요. 직접 입력해 주세요.`(`data-type` `info`)가 보이고 네 칸의 값은 3단계와 같다.
+  5. `목표 금액` 에 `39000` 을 입력하고 `추가하기` 를 누릅니다.
+    - expect: 토스트 `선물을 추가했어요.` 가 보이고 레벨 3 제목 `내가 정한 이름` 카드에 `₩0 / ₩39,000` 이 보인다.
+
 ### 4. Message Management
 
 **Seed:** `tests/admin/seed.spec.ts`
@@ -440,6 +479,27 @@
     - expect: 토스트 `메시지를 복구했어요.` 가 보인다.
   5. 공개 페이지로 다시 이동합니다.
     - expect: 카드에 `₩40,000` 이 다시 보인다.
+
+#### 4.6. Friend Participation Reaches The Owner
+
+**File:** `tests/admin/friend-participation-reaches-owner.spec.ts`
+
+다른 시나리오는 친구 쪽(`wishlist-participation.md`)과 주인 쪽을 따로 보고, 주인 쪽 메시지는 seed 로 넣습니다. 여기서는 친구가 실제 폼으로 보낸 마음이 주인의 배지·선물 금액·메시지함·홈 지표까지 이어지는지 봅니다. 친구는 로그인하지 않은 별도 브라우저 컨텍스트(`browser.newContext()`)를 씁니다. 탐색 없이 기존 시나리오 4.4 와 `wishlist-participation.md` 4.1·7.1 의 조작을 이어 붙였습니다.
+
+**Steps:**
+  1. [사전 조건] `const admin = await seedAdmin({ items: [ { title: "무선 이어폰", targetAmount: 100_000, fundedAmount: 30_000 } ] })`, `await signIn(admin)`. `/admin/wishes` 로 이동해 관리자 메뉴를 기다립니다(timeout 30초).
+    - expect: 새 메시지 배지가 없고 카드 `무선 이어폰` 에 `₩30,000 / ₩100,000` 이 보인다.
+  2. 친구가 `/wishlist/${admin.slug}` 에서 카드 `무선 이어폰` 의 `이 선물에 마음 보태기` 를 열고 `보낼 마음` `10000`, `이름` `후원친구`, `메시지` `이어폰에 보태요` 를 입력해 `마음 보내기` 를 누릅니다.
+    - expect: 친구 화면에 `마음이 전해졌어요.` 로 시작하는 토스트가 보인다.
+  3. 같은 친구가 `축하 메시지 남기기` 에서 이름 없이 `생일 축하해!` 를 보냅니다.
+    - expect: 친구 화면에 토스트 `축하 메시지가 전해졌어요.` 가 보인다.
+  4. 주인이 `/admin/wishes` 를 새로고침합니다.
+    - expect: 배지 `새 메시지 2개` 가 보이고 카드가 `₩40,000 / ₩100,000` 이다.
+  5. 메뉴의 `메시지함` 을 누릅니다.
+    - expect: 최신순 2행이다. 첫 행은 `생일 축하해!`·`익명`·`선물 없음`·`금액 없음`, 둘째 행은 `이어폰에 보태요`·`후원친구`·`무선 이어폰`·`₩10,000` 이다.
+  6. [e2eDb 조회, 코드 근거] `wishlists.messagesReadAt` 이 null 이 아니게 되길 `expect.poll` 로 기다린 뒤 `/admin` 으로 이동합니다.
+    - expect: 지표 `메시지` `2개`, `모인 금액` `₩40,000` 이다.
+    - expect: 새 메시지 배지가 없다(친구 폼이 `defaultNow()` 로 저장한 시각과 주인이 읽은 시각을 비교하므로, DB 시간대가 어긋나면 여기서 배지가 남는다).
 
 ### 5. Cross Account Access
 
