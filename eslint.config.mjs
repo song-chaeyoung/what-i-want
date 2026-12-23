@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Playwright 산출물
     "playwright-report/**",
     "test-results/**",
+    // 저장소 안에 두는 git 워크트리(다른 체크아웃의 소스와 빌드 산출물)
+    ".claude/worktrees/**",
   ]),
 ]);
 
