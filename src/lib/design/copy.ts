@@ -52,6 +52,11 @@ export const HOME_FAQ = [
 export const FOOTER_COPY = {
   contactLabel: "문의하기",
   supportLabel: "후원하기",
+  supportTitle: "후원은 운영자에게 큰 도움이 됩니다",
+  supportDescription:
+    "카카오페이 송금으로 연결돼요. 카카오톡이 있는 휴대폰에서 열어 주세요. 생일자에게 보내는 선물과는 별개예요.",
+  supportCta: "후원하러 가기",
+  supportClose: "닫기",
   termsLabel: "이용약관",
   privacyLabel: "개인정보 처리방침",
   contactUrl: "https://forms.gle/WYpBboXs3WphC7ai6",

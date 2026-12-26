@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SupportDialog } from "@/components/support-dialog";
 import { BRAND_NAME, FOOTER_COPY } from "@/src/lib/design/copy";
 
 type SiteFooterProps = {
@@ -30,7 +31,7 @@ export function SiteFooter({ variant = "full" }: SiteFooterProps) {
           </Link>
           <FooterLink href={FOOTER_COPY.contactUrl} label={FOOTER_COPY.contactLabel} />
           {variant === "full" && supportUrl ? (
-            <FooterLink href={supportUrl} label={FOOTER_COPY.supportLabel} />
+            <SupportDialog supportUrl={supportUrl} />
           ) : null}
         </nav>
         <p className="text-xs font-bold text-ink-faint">
